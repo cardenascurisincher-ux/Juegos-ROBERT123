@@ -1,0 +1,9 @@
+{
+  "name": "entre-dos",
+  "version": "2.0.0",
+  "description": "Entre Dos, juegos con retos en pareja, en línea o en un solo dispositivo",
+  "engines": { "node": ">=24" },
+  "private": true,
+  "type": "module",
+  "scripts": { "start": "node server.mjs", "test": "node --test", "build": "node build.mjs" }
+}
