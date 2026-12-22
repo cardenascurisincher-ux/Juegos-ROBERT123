@@ -29,6 +29,19 @@ function pop(title,html,tag=''){
  modal.scrollTop=0;
 }
 function linkTo(code){return location.origin+'/?sala='+encodeURIComponent(code)}
+function showEntryAd(){
+ const node=$('entryAd');
+ if(!node || location.protocol!=='https:' || storage.get('adShown') || new URL(location.href).searchParams.has('sala'))return;
+ storage.put('adShown','1');
+ node.hidden=false;
+ node.innerHTML='<p class="fine">Publicidad</p><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-6700120737716653" data-ad-slot="7564886865" data-ad-format="auto" data-full-width-responsive="true"></ins>';
+ const script=document.createElement('script');
+ script.async=true;script.crossOrigin='anonymous';
+ script.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6700120737716653';
+ script.onload=()=>{if(!node.hidden)try{(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch{node.hidden=true}};
+ script.onerror=()=>{node.hidden=true};
+ document.head.append(script);
+}
 function home(msg=''){
  clearTimeout(pollId);stopClock();readCount++;room=null;token='';preview=null;
  $('network').hidden=true;history.replaceState(null,'','/');
@@ -169,6 +182,7 @@ async function sync(){
  }
 }
 function receive(s){
+ $('entryAd').hidden=true;
  const old=room;
  readCount++;
  if(s.phase==='closed'){
@@ -341,7 +355,7 @@ function privacy(){
  <p>La sala caduca después de dos horas sin jugadas. Las salas caducadas se eliminan al crear una nueva. La clave personal se conserva en esta pestaña para recuperar el juego si actualizas la página.</p>
  <p>La sala es privada por defecto. Quien tenga el enlace o el código podrá ver el reto y ocupar la segunda plaza mientras esté libre. En las salas públicas cualquiera puede ver el código, el juego y el reto hasta que entre el segundo jugador. Los apodos no aparecen en el buscador.</p>
  <p>Al pulsar «Invitar por WhatsApp» se abre WhatsApp con el código y el enlace. Tú eliges a quién enviar el mensaje. La web no graba audio ni imágenes y no pide tus contactos.</p>
- <p>El alojamiento puede procesar datos técnicos para prestar el servicio. Esta versión no usa redes publicitarias ni analítica.</p></div>${button('dismiss','Cerrar','primary full')}`);
+ <p>El alojamiento puede procesar datos técnicos para prestar el servicio. Esta web utiliza Google AdSense en la pantalla de inicio. Google y sus socios pueden utilizar cookies y otros identificadores para mostrar y medir publicidad, según tus preferencias y la normativa aplicable. Consulta <a href="https://policies.google.com/technologies/partner-sites?hl=es" target="_blank" rel="noopener noreferrer">cómo utiliza Google los datos</a>.</p></div>${button('dismiss','Cerrar','primary full')}`);
 }
 function confirmExit(){
  pop(online()?'¿Cerrar la sala?':'¿Terminar la partida?',`<p class="exittext">${online()?'La sala se cerrará para los dos. Para jugar de nuevo podrán crear otra con un reto distinto.':'Se perderá el progreso de esta partida.'}</p>${button('leave',online()?'Cerrar sala':'Terminar partida','primary full')}${button('dismiss','Volver al juego','ghost full')}`);
@@ -394,6 +408,7 @@ window.addEventListener('online',()=>queuePoll(0));
 window.addEventListener('pageshow',e=>{if(e.persisted)queuePoll(0)});
 const codeParam=new URL(location.href).searchParams.get('sala');
 home();
+if(!codeParam)showEntryAd();
 if(codeParam){
  history.replaceState(null,'','/?sala='+encodeURIComponent(codeParam));
  joinBox(codeParam);
