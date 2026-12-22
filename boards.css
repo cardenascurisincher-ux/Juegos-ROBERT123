@@ -1,0 +1,83 @@
+.modes{display:grid;grid-template-columns:repeat(4,1fr);max-width:none;gap:3px}
+.mode-btn{flex-direction:column;gap:5px;font-size:.81rem;padding:8px 2px;letter-spacing:-.015em;font-weight:750}
+.mode-btn[aria-pressed=true]{background:linear-gradient(145deg,#764ca3,#583681)}
+.mode-btn[aria-pressed=true] svg{color:#ffd3eb}
+.heroArt{height:clamp(185px,25vh,248px)}
+.finder{display:grid;gap:10px}
+.found{justify-content:start;text-align:left;border-radius:14px;background:#ffffff07;border:1px solid #ffffff20;padding:14px;gap:14px}
+.found:hover,.clues button:hover{border-color:var(--pink)}
+.found svg,.found b,.roomHead button{color:#fd95b8}
+.found b{margin-left:auto}
+.found small{display:block;font-size:.87rem;font-weight:500;line-height:1.4;color:#d7cbe4;margin-top:4px}
+.roomHead,.mine-bar,.duo,.duo>div,.clues,.history{display:flex;align-items:center}
+.roomHead{justify-content:space-between;margin:24px auto 8px;border-top:1px solid var(--line);padding-top:12px}
+.roomHead h3{font-size:1.18rem}
+#roomFilter{width:100%;border:1px solid #ffffff2b;border-radius:12px;padding:12px 38px 12px 14px;margin-bottom:12px;font:inherit;color:#f6efff;background:#150f23 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='m3 6 5 5 5-5' fill='none' stroke='%23ff91bb' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 15px center;appearance:none}
+.visibility{font-size:.865rem;padding:12px;background:#ffffff09;border-radius:12px}
+.visibility strong{color:var(--white);font-size:.93rem}
+.history{flex-wrap:wrap;justify-content:center;font-size:.84rem;margin-top:15px;color:var(--muted);gap:6px}
+.history b{width:27px;line-height:25px;border-radius:7px;background:var(--tone);color:var(--player);font-variant-numeric:tabular-nums;border:1px solid #ffffff08}
+.history b.again{border:1px dashed var(--player)}
+.arena:has(.cross-grid,.mine-grid){width:min(100%,580px)}
+.arena:has(.cross-grid,.mine-grid) .panel{padding:22px clamp(13px,2vw,26px)}
+.arena:has(.cross-grid,.mine-grid) h1{font-size:1.85rem}
+.duo{justify-content:center;gap:12px;margin:16px auto 12px}
+.duo>div{background:var(--tone);border:1px solid transparent;color:var(--player);padding:8px 13px;line-height:1.25;gap:6px;flex:1;justify-content:space-between;border-radius:12px;font-weight:750;font-size:.96rem;text-align:left}
+.duo>div.current{border-color:var(--player)}
+.duo strong{font-size:1.3rem}
+.panel>.feedback,.panel>.smallTip{font-size:.91rem;color:#cfc2e2;margin:10px auto 14px}
+.mine-grid,.cross-grid{display:grid;grid-template-columns:repeat(6,1fr);width:min(100%,354px);margin:0 auto 16px;gap:6px}
+.tile,.square{aspect-ratio:1;min-width:0;position:relative;line-height:1;font-weight:850;padding:0}
+.tile{font-size:1.21rem;border:1px solid #ffffff1a;border-radius:10px}
+.tile.closed{background:linear-gradient(150deg,#705695,#483362);box-shadow:inset 0 -4px #26193588,inset 0 2px #ffffff23}
+.tile.closed:hover:not(:disabled){background:#8869ae}
+.tile.clear{background:#181223}
+.tile.recent{outline:2px solid #ff98b5;outline-offset:-2px}
+.tile.v1{color:#86bfff}.tile.v2{color:#80efb3}.tile.v3{color:#ff89ac}.tile.v4{color:#ddb4ff}
+.tile.marked,.tile.exploded{color:#ff9fbe}.tile.marked svg{fill:#f64178}
+.tile.exploded{background:#56233b}
+.mine-bar{width:min(100%,358px);justify-content:space-between;gap:8px;margin:auto}
+.mine-bar span{display:inline-flex;align-items:center;gap:8px;color:#d9c9ed;font-size:.91rem}
+.mine-bar button[aria-pressed=true]{background:#63193e;border-color:var(--pink)}
+.cross-grid{grid-template-columns:repeat(var(--cols),minmax(0,1fr));width:min(100%,calc(var(--cols)*41px));gap:3px;margin:0 auto}
+.square{color:#30223b;background:#ede6fc;border-radius:5px;font-weight:850;font-size:clamp(.91rem,3vw,1.12rem);padding-top:5px}
+.square small{position:absolute;top:2px;left:3px;font-size:.6rem;font-weight:700}
+.square.picked{background:#ffd5e4;box-shadow:inset 0 0 0 2px #ff719e}
+.square.won{background:var(--player)}
+.square.won.picked{box-shadow:inset 0 0 0 2px #fff}
+.clues{justify-content:center;flex-wrap:wrap;gap:6px;margin:14px auto}
+.clues button{min-height:36px;padding:4px 11px;font-size:.89rem;border:1px solid var(--line);background:#ffffff07;border-radius:10px}
+.clues button[aria-pressed=true]{border-color:var(--pink);color:#ffb1c8;background:#5b2540}
+.hint>strong{font-size:.86rem;color:#d5bcff}
+.hint p{color:#f4efff;margin:3px 0}
+.pattern{font-family:monospace;letter-spacing:.06em;font-size:1.12rem}
+.guess{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;margin-top:14px}
+.guess input{font:inherit;width:100%;border-radius:12px;border:1px solid var(--line);background:#130f22;padding:10px 12px;text-transform:uppercase}
+.guess input::placeholder{text-transform:none}
+.guess button{min-height:45px;padding:10px 15px;border-radius:12px;font-size:1rem}
+[aria-busy=true] .tile,[aria-busy=true] .guess button{cursor:progress}
+@media(max-width:1020px){.mode{padding-inline:18px}.mode-btn{font-size:.76rem}}
+@media(max-width:880px){
+ .mode-btn{font-size:.7rem}.mode{padding-inline:12px}
+}
+@media(max-width:760px){
+ .nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;grid-template-areas:"brand help" "games rooms";padding:11px 0}
+ #brand{grid-area:brand;justify-self:start}
+ nav{display:contents}.help{grid-area:help;justify-self:end;min-height:36px;font-size:.85rem}.help span+span{display:inline}
+ #findGames{grid-area:games;background:#ffffff06;border:1px solid #ffffff21;border-radius:12px;min-height:40px;font-size:.88rem}
+ #navAction{grid-area:rooms;font-size:.88rem}
+ .nav:has(#findGames[hidden]){display:flex;justify-content:space-between}.nav:has(#findGames[hidden]) .help{margin-left:auto}.nav:has(#findGames[hidden]) .help span+span{display:none}
+ .heroArt{height:clamp(144px,44vw,187px)}
+ .mode-btn{font-size:clamp(.7rem,3.1vw,.9rem)}
+ .mode{padding-inline:14px}.options{margin-top:15px}
+ .clues{gap:4px}.clues button{padding-inline:9px}
+ .arena:has(.cross-grid,.mine-grid) h1{font-size:1.5rem}
+ .arena:has(.cross-grid,.mine-grid) .panel{padding:15px 12px}
+ main:has(.cross-grid,.mine-grid){padding-top:14px}
+ .duo>div{padding:7px 9px;font-size:.87rem}
+ .duo strong{font-size:1.1rem}
+ .square small{font-size:.56rem;top:2px;left:2px}
+ .mine-grid{gap:5px}
+ .history span{width:100%}
+}
+@media(max-width:370px){.mode{padding-inline:9px}.mode-btn{font-size:.64rem}.clues button{padding-inline:7px}.tile{border-radius:7px}.square{font-size:.81rem}.guess button{font-size:.9rem;padding-inline:10px}.guess input{padding-inline:7px}.nav:has(#findGames[hidden]) #navAction{font-size:.8rem;padding:7px}}

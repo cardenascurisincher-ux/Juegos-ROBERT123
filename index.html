@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Entre Dos · Juegos y retos para parejas</title>
+<meta name="description" content="Elijan dados, cartas, CruciLetras o Buscaminas y un reto para dos. Jueguen a distancia o en el mismo celular.">
+<meta property="og:title" content="Entre Dos · ¿Jugamos una partida?">
+<meta property="og:description" content="Cuatro juegos y ocho retos para jugar en pareja.">
+<meta name="theme-color" content="#110d1c">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="/icon.svg">
+<link rel="preload" href="/type.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/boards.css">
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header><div class="nav wrap">
+    <button id="brand" data-act="home" aria-label="Entre Dos, inicio"><img src="/icon.svg" alt="" width="42" height="42">Entre<span>Dos</span></button>
+    <nav><button class="help ghost" data-act="rules" aria-label="Cómo jugar"><span data-icon="help"></span><span>Cómo jugar</span></button><button class="ghost" id="findGames" data-act="games"><span data-icon="search"></span>Buscar juegos</button><button class="outline" id="navAction" data-act="join"><span data-icon="people"></span>Buscar salas</button></nav>
+  </div></header>
+  <main id="stage" class="wrap"><p class="loading">Preparando la partida…</p></main>
+  <noscript>Activa JavaScript para jugar.</noscript>
+  <div id="network" hidden role="status"></div>
+  <footer class="wrap"><div><b>18+</b> Solo para adultos</div><button data-act="privacy">Privacidad</button><button data-act="share">Compartir juego</button></footer>
+  <dialog aria-labelledby="dialogHeading" id="modal"><div id="inside"></div></dialog>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>

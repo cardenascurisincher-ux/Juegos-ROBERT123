@@ -1,0 +1,196 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="500" height="300" viewBox="0 0 500 300" fill="none">
+  <title>Tablero de minas violeta con bandera de corazón y una mina sonriente</title>
+  <defs>
+    <linearGradient id="canto" x1="0" y1="0" x2="1" y2="0">
+      <stop stop-color="#bf80ff"/><stop offset=".035" stop-color="#9845f6"/><stop offset=".13" stop-color="#792de0"/>
+      <stop offset=".51" stop-color="#5421b6"/><stop offset=".575" stop-color="#783be7"/>
+      <stop offset=".62" stop-color="#47139c"/><stop offset=".91" stop-color="#321279"/><stop offset="1" stop-color="#913eff"/>
+    </linearGradient>
+    <linearGradient id="tablero" x1=".25" y1="0" x2=".62" y2="1">
+      <stop stop-color="#c997ff"/><stop offset=".32" stop-color="#9152ff"/><stop offset=".74" stop-color="#913eef"/>
+      <stop offset=".96" stop-color="#b074ff"/><stop offset="1" stop-color="#e0b8ff"/>
+    </linearGradient>
+    <linearGradient id="marco" x1=".33" y1="0" x2=".64" y2="1">
+      <stop stop-color="#f0ceff"/><stop offset=".37" stop-color="#ab6bff"/><stop offset=".76" stop-color="#7136df"/><stop offset="1" stop-color="#c491ff"/>
+    </linearGradient>
+    <linearGradient id="cara" x1=".15" y1="0" x2=".68" y2=".94">
+      <stop stop-color="#f8cfff"/><stop offset=".28" stop-color="#cd97ff"/><stop offset=".73" stop-color="#a967ff"/>
+      <stop offset="1" stop-color="#8d48fa"/>
+    </linearGradient>
+    <linearGradient id="lado" x1="0" y1="0" x2="1" y2="0">
+      <stop stop-color="#b475ff"/><stop offset=".06" stop-color="#9d58ff"/><stop offset=".44" stop-color="#7834f2"/>
+      <stop offset=".52" stop-color="#9759fe"/><stop offset=".57" stop-color="#6727d7"/><stop offset=".93" stop-color="#5523b8"/><stop offset="1" stop-color="#8547ee"/>
+    </linearGradient>
+    <linearGradient id="suelo" x1=".3" y1="0" x2=".67" y2=".98">
+      <stop stop-color="#bd88f6"/><stop offset=".16" stop-color="#e7c3ff"/><stop offset=".61" stop-color="#ffecff"/><stop offset="1" stop-color="#ebc9ff"/>
+    </linearGradient>
+    <linearGradient id="filo" x1=".18" y1="0" x2=".49" y2="1">
+      <stop stop-color="#fffefa" stop-opacity=".95"/><stop offset=".52" stop-color="#ffeeff" stop-opacity=".13"/>
+      <stop offset=".85" stop-color="#ffe1f7" stop-opacity=".27"/><stop offset="1" stop-color="#fff8f2" stop-opacity=".84"/>
+    </linearGradient>
+    <linearGradient id="nube" x1=".13" y1="0" x2=".59" y2=".9">
+      <stop stop-color="#fff4f3" stop-opacity=".83"/><stop offset="1" stop-color="#fff4ff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="oro" x1="0" y1=".5" x2="1" y2=".5">
+      <stop stop-color="#f29255"/><stop offset=".24" stop-color="#fff2a8"/><stop offset=".47" stop-color="#ffce69"/>
+      <stop offset=".79" stop-color="#ef8132"/><stop offset="1" stop-color="#ac3544"/>
+    </linearGradient>
+    <radialGradient id="miel" cx=".34" cy=".19" r=".84">
+      <stop stop-color="#fffde6"/><stop offset=".2" stop-color="#ffe88d"/><stop offset=".62" stop-color="#ffad40"/>
+      <stop offset=".88" stop-color="#f56c31"/><stop offset="1" stop-color="#c73c46"/>
+    </radialGradient>
+    <linearGradient id="coral" x1=".16" y1=".05" x2=".59" y2=".93">
+      <stop stop-color="#ffab92"/><stop offset=".25" stop-color="#ff6970"/><stop offset=".6" stop-color="#ff3659"/>
+      <stop offset=".87" stop-color="#e8154d"/><stop offset="1" stop-color="#ff4160"/>
+    </linearGradient>
+    <linearGradient id="pliegue" x1="0" y1="0" x2="1" y2=".03">
+      <stop stop-color="#aa0639" stop-opacity=".57"/><stop offset=".18" stop-color="#ffbc93" stop-opacity=".15"/>
+      <stop offset=".46" stop-color="#fff6c5" stop-opacity="0"/><stop offset=".75" stop-color="#a60348" stop-opacity=".47"/>
+      <stop offset="1" stop-color="#ff9b7a" stop-opacity=".4"/>
+    </linearGradient>
+    <radialGradient id="esfera" cx=".32" cy=".24" r=".79">
+      <stop stop-color="#b09afa"/><stop offset=".21" stop-color="#7564cb"/><stop offset=".49" stop-color="#4a368f"/>
+      <stop offset=".81" stop-color="#271453"/><stop offset=".94" stop-color="#160d37"/><stop offset="1" stop-color="#4c2376"/>
+    </radialGradient>
+    <linearGradient id="metal" x1="0" y1=".4" x2="1" y2=".48">
+      <stop stop-color="#7541bd"/><stop offset=".14" stop-color="#b593ff"/><stop offset=".42" stop-color="#6f51c3"/>
+      <stop offset=".84" stop-color="#25144f"/><stop offset="1" stop-color="#47298b"/>
+    </linearGradient>
+    <linearGradient id="borde" x1=".22" y1="0" x2=".81" y2="1">
+      <stop stop-color="#f8dcff"/><stop offset=".42" stop-color="#c77dff" stop-opacity=".52"/>
+      <stop offset=".74" stop-color="#ff9fb5" stop-opacity=".11"/><stop offset="1" stop-color="#ff6a94" stop-opacity=".85"/>
+    </linearGradient>
+    <linearGradient id="vainilla" x1=".16" y1="0" x2=".6" y2=".99">
+      <stop stop-color="#fffef2"/><stop offset=".68" stop-color="#fff5da"/><stop offset="1" stop-color="#ffd29a"/>
+    </linearGradient>
+    <filter id="sombra" x="-.35" y="-.65" width="1.7" height="2.3" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="4"/>
+    </filter>
+    <path id="diamante" d="M-9.3-22Q-1.9-26.3 6.1-23.3L47.5-7.7Q55.5-4.7 48.1-.4L9.3 22Q1.9 26.3-6.1 23.3L-47.5 7.7Q-55.5 4.7-48.1.4Z"/>
+    <g id="baldosa">
+      <use xlink:href="#diamante" fill="url(#suelo)" stroke="#c394fb" stroke-width="1.55"/>
+      <path d="M-49 5-8-19Q-2-23 5-20L48-4" stroke="#9650cb" stroke-width="3.1" opacity=".52"/>
+      <path d="M-44 7-5 21Q2 24 8 21L46 0" stroke="#fffaff" stroke-width="1.7" opacity=".8"/>
+    </g>
+    <g id="ficha" stroke-linejoin="round">
+      <path d="M-51.6 4.4V-7.6L-2-36 51.6-16.4V-4.4Q51.6-2.5 48.1-.4L9.3 22Q1.9 26.3-6.1 23.3L-47.5 7.7Q-51.6 6.2-51.6 4.4Z" fill="url(#lado)" stroke="#b16cff" stroke-width="1.1"/>
+      <use xlink:href="#diamante" y="-12" fill="url(#cara)" stroke="url(#filo)" stroke-width="1.65"/>
+      <path d="M-48-7-8-31Q-2-35 5-32L32-22Q-14-24-35-3Z" fill="url(#nube)" opacity=".81"/>
+      <path d="M-42-8-8-28Q-2-32 3-30" stroke="#fff7ff" stroke-width="2.3" opacity=".61"/>
+      <path d="M-43-5-7 9Q1 12 7 9" stroke="#ffebff" stroke-width="1.5" opacity=".55"/>
+      <path d="M-47 3-20 13M10 18 45-2" stroke="#d5a5ff" stroke-width="1.3" opacity=".44"/>
+      <ellipse cx="-37.5" cy="-10" rx="4.2" ry="1.6" transform="rotate(-24 -37.5 -10)" fill="white" opacity=".9"/>
+    </g>
+    <path id="uno" d="M-9-5 1-12V12M-8 12H10"/>
+    <path id="dos" d="M-10-7C-6-16 11-15 10-7 10-1-7 3-10 12H11"/>
+    <path id="tres" d="M-11-9Q-5-14 3-12C13-11 12-1 0-1H-3C14-3 16 11 2 12Q-7 13-11 9"/>
+    <g id="azul" transform="matrix(1.02 .36 -.65 .87 0 0)" stroke-width="7.5">
+      <use xlink:href="#uno" stroke="white" stroke-width="10" y="1.7"/>
+      <use xlink:href="#uno" stroke="#3920ae" y="1"/><use xlink:href="#uno" stroke="#3975ff" y="-1"/>
+    </g>
+    <g id="verde" transform="matrix(.95 .34 -.61 .81 -1.5 -.5)" stroke-width="7.3">
+      <use xlink:href="#dos" stroke="white" stroke-width="10" y="1.7"/>
+      <use xlink:href="#dos" stroke="#006480" y="1"/><use xlink:href="#dos" stroke="#00b69e" y="-1"/>
+    </g>
+    <g id="rojo" transform="matrix(.97 .34 -.62 .83 0 -.5)" stroke-width="7.2">
+      <use xlink:href="#tres" stroke="white" stroke-width="10" y="1.7"/>
+      <use xlink:href="#tres" stroke="#b90951" y="1"/><use xlink:href="#tres" stroke="#ff3c61" y="-1"/>
+    </g>
+    <path id="bandera" d="M2-85C39-118 69-71 101-88Q108-91 106-83L94-62 103-40Q105-33 98-31C64-17 39-60 2-29Z"/>
+    <g id="punta">
+      <path d="M-14-49-9-68Q-8-72 0-72T9-68L14-49C10-42-10-42-14-49Z" fill="url(#metal)" stroke="url(#borde)" stroke-width="1.4"/>
+      <ellipse cy="-68" rx="9" ry="4.3" fill="#bda8ff"/>
+      <ellipse cy="-68.5" rx="6.8" ry="2.6" fill="#7f64dd"/>
+      <path d="M-5-70Q0-72 5-70M-7-63-9-56" stroke="#fff9f7" stroke-width="2" opacity=".74"/>
+    </g>
+    <g id="ojo">
+      <ellipse cy="1.6" rx="6.6" ry="9.7" fill="#b78afb" opacity=".48"/>
+      <ellipse rx="6.7" ry="9.8" fill="#130b30"/>
+      <ellipse cx="-1.6" cy="-3.9" rx="2.8" ry="3.1" fill="#fffdef"/>
+    </g>
+    <path id="estrella" d="M0-16C2-4 4-2 13 0 4 2 2 4 0 16-2 4-4 2-13 0-4-2-2-4 0-16Z"/>
+  </defs>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(238 165)">
+      <path d="M-214 5V20Q-214 25-203 29L20 113Q38 120 53 111L207 22Q213 18 214 13V-6L-37-83Z" fill="#1a062d" filter="url(#sombra)" opacity=".8" transform="translate(0 5)"/>
+      <path d="M-214 5V20Q-214 25-203 29L20 113Q38 120 53 111L207 22Q213 18 214 13V-6L-37-83Z" fill="url(#canto)" stroke="#a05bfc" stroke-width="1.55"/>
+      <path d="M-210 19Q-210 23-202 26L20 110Q38 117 53 108L204 21" stroke="#d878ff" stroke-width="1.4" opacity=".49"/>
+      <path d="M-198 26-119 56M70 101 101 83" stroke="#edb2ff" stroke-width="2" opacity=".37"/>
+      <g transform="matrix(.61 .23 -.57 .33 0 0)">
+        <rect x="-212" y="-162" width="424" height="324" rx="27" fill="url(#tablero)" stroke="#e4baff" stroke-width="2.5"/>
+        <rect x="-207" y="-157" width="414" height="314" rx="21" fill="url(#marco)" stroke="#f5ceff" stroke-width="2" stroke-opacity=".63"/>
+        <rect x="-201" y="-151" width="402" height="302" rx="18" fill="#46188b" stroke="#6318b1" stroke-width="2"/>
+      </g>
+      <use xlink:href="#ficha" x="-34.5" y="-67.5"/>
+      <use xlink:href="#ficha" x="26.5" y="-44.5"/>
+      <use xlink:href="#ficha" x="87.5" y="-21.5"/>
+      <use xlink:href="#baldosa" x="148.5" y="1.5"/>
+      <use xlink:href="#ficha" x="-91.5" y="-34.5"/>
+      <use xlink:href="#baldosa" x="-30.5" y="-11.5"/><use xlink:href="#rojo" x="-30.5" y="-11.5"/>
+      <use xlink:href="#baldosa" x="30.5" y="11.5"/><use xlink:href="#verde" x="30.5" y="11.5"/>
+      <use xlink:href="#ficha" x="91.5" y="34.5"/>
+      <use xlink:href="#baldosa" x="-148.5" y="-1.5"/><use xlink:href="#azul" x="-148.5" y="-1.5"/>
+      <use xlink:href="#baldosa" x="-87.5" y="21.5"/><use xlink:href="#verde" x="-87.5" y="21.5"/>
+      <use xlink:href="#ficha" x="-26.5" y="44.5"/>
+      <use xlink:href="#baldosa" x="34.5" y="67.5"/><use xlink:href="#azul" x="34.5" y="67.5"/>
+    </g>
+    <g transform="translate(146 118)">
+      <ellipse cx="4" cy="2" rx="31" ry="8.6" fill="#45217b" opacity=".62" filter="url(#sombra)"/>
+      <ellipse cy=".5" rx="26" ry="9" fill="#9a164e"/>
+      <ellipse cy="-3" rx="26" ry="9" fill="url(#coral)" stroke="#ffb7b1" stroke-width="1.5"/>
+      <ellipse cy="-4" rx="15" ry="4.9" fill="#b81a4e"/>
+      <ellipse cy="-6.5" rx="12" ry="4.7" fill="url(#oro)"/>
+      <g transform="rotate(-8 0 -6)">
+        <rect x="-5" y="-96" width="10" height="90" rx="4.5" fill="url(#oro)"/>
+        <use xlink:href="#bandera" y="4" fill="#a50947" stroke="#e71453" stroke-width="2"/>
+        <use xlink:href="#bandera" fill="url(#coral)"/>
+        <use xlink:href="#bandera" fill="url(#pliegue)" stroke="url(#filo)" stroke-width="1.8"/>
+        <path d="M6-83Q22-97 45-90T84-81C51-76 31-88 6-52Z" fill="url(#nube)" opacity=".81"/>
+        <path d="M10-83Q21-91 34-90M68-81Q83-76 96-81" stroke="#fff7dd" stroke-width="3.1" opacity=".68"/>
+        <path d="M27-49Q43-55 67-40T99-36" stroke="#ff999c" stroke-width="2.3" opacity=".71"/>
+        <path d="M43-51C39-52 23-65 23-74 23-85 36-87 43-78 51-88 63-82 62-72 61-62 46-51 43-51Z" fill="url(#vainilla)"/>
+        <path d="M27-74Q27-81 34-80" stroke="white" stroke-width="2.6"/>
+        <circle cy="-95" r="9.6" fill="url(#miel)" stroke="#ffce7b" stroke-width="1.2"/>
+        <ellipse cx="-3" cy="-99" rx="3.2" ry="2.1" fill="white"/>
+      </g>
+    </g>
+    <ellipse cx="377" cy="166" rx="53" ry="13" fill="#271353" opacity=".85" filter="url(#sombra)"/>
+    <g transform="translate(374 103) rotate(12)">
+      <use xlink:href="#punta"/><use xlink:href="#punta" transform="rotate(45)"/>
+      <use xlink:href="#punta" transform="rotate(90)"/><use xlink:href="#punta" transform="rotate(135)"/>
+      <use xlink:href="#punta" transform="rotate(180)"/><use xlink:href="#punta" transform="rotate(225)"/>
+      <use xlink:href="#punta" transform="rotate(270)"/><use xlink:href="#punta" transform="rotate(315)"/>
+      <circle r="55" fill="url(#esfera)" stroke="url(#borde)" stroke-width="2.5"/>
+      <path d="M-49 7C-57-34-12-62 22-44Q-27-40-49 7Z" fill="url(#nube)" opacity=".55"/>
+      <path d="M-45-17Q-37-38-15-44" stroke="#ded1ff" stroke-width="4.3" opacity=".48"/>
+      <path d="M49-8Q53 31 16 47" stroke="#d660d5" stroke-width="2.8" opacity=".53"/>
+      <path d="M35 34Q27 42 15 45" stroke="#ffc6d0" stroke-width="2" opacity=".58"/>
+      <ellipse cx="-28" cy="-32" rx="11.5" ry="4.3" transform="rotate(-39 -28 -32)" fill="#fff8ff" opacity=".9"/>
+      <circle cx="-40" cy="-18" r="3.2" fill="#fff8ff" opacity=".79"/>
+      <g transform="translate(-6 3) rotate(-5)">
+        <use xlink:href="#ojo" x="-17"/><use xlink:href="#ojo" x="17"/>
+        <path d="M-7 11Q0 22 7 11" stroke="#160c35" stroke-width="5"/>
+        <path d="M-5 12Q0 19 5 12" stroke="#ffd7dc" stroke-width="2.7"/>
+        <ellipse cx="-29" cy="10.5" rx="7.1" ry="3.9" fill="#ff6b94" opacity=".95"/>
+        <ellipse cx="29" cy="10.5" rx="7.1" ry="3.9" fill="#ff6b94" opacity=".95"/>
+      </g>
+    </g>
+    <path d="M83 78Q71 63 70 46M65 81Q58 74 54 62" stroke="#ff7f92" stroke-width="4.3"/>
+    <path d="M422 216Q443 207 453 192M446 221Q454 216 461 207" stroke="#c78cff" stroke-width="4.1"/>
+    <g fill="#fff2cb">
+      <use xlink:href="#estrella" transform="translate(45 108) rotate(-9) scale(1.07)"/>
+      <use xlink:href="#estrella" transform="translate(274 44) rotate(8) scale(1.24)"/>
+      <use xlink:href="#estrella" transform="translate(456 53) rotate(15) scale(.92)"/>
+      <use xlink:href="#estrella" transform="translate(131 252) rotate(-10) scale(.98)"/>
+      <use xlink:href="#estrella" transform="translate(391 246) rotate(8) scale(.8)"/>
+      <circle cx="85" cy="111" r="3.2"/><circle cx="308" cy="24" r="2.5"/>
+      <circle cx="471" cy="135" r="3.6"/><circle cx="74" cy="236" r="3.2"/>
+    </g>
+    <g fill="#ff7999">
+      <use xlink:href="#estrella" transform="translate(33 215) rotate(-8) scale(.79)"/>
+      <use xlink:href="#estrella" transform="translate(475 90) scale(.65)"/>
+      <use xlink:href="#estrella" transform="translate(355 268) rotate(9) scale(.76)"/>
+      <circle cx="94" cy="26" r="3.3"/><circle cx="176" cy="273" r="3"/>
+    </g>
+  </g>
+</svg>

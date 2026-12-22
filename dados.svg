@@ -1,0 +1,174 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 500 300" width="500" height="300" fill="none">
+  <title>Dos dados de caramelo, uno rosa con un corazón y otro violeta</title>
+  <defs>
+    <linearGradient id="cereza" x1=".24" y1="0" x2=".72" y2=".98">
+      <stop stop-color="#ffada1"/>
+      <stop offset=".23" stop-color="#ff7a7b"/>
+      <stop offset=".48" stop-color="#ff4763"/>
+      <stop offset=".82" stop-color="#dd104a"/>
+      <stop offset="1" stop-color="#a00746"/>
+    </linearGradient>
+    <linearGradient id="coral" x1=".08" y1="0" x2=".65" y2="1">
+      <stop stop-color="#ff9386"/>
+      <stop offset=".35" stop-color="#ff5b69"/>
+      <stop offset=".75" stop-color="#ff305a"/>
+      <stop offset=".96" stop-color="#fa1c50"/>
+      <stop offset="1" stop-color="#ff4064"/>
+    </linearGradient>
+    <linearGradient id="frambuesa" x1="0" y1="0" x2=".4" y2="1">
+      <stop stop-color="#ff4861"/>
+      <stop offset=".38" stop-color="#ef184f"/>
+      <stop offset=".87" stop-color="#b30a43"/>
+      <stop offset="1" stop-color="#ea174e"/>
+    </linearGradient>
+    <linearGradient id="salmon" x2=".38" y2="1">
+      <stop stop-color="#ff7e80"/>
+      <stop offset=".8" stop-color="#ffa28e"/>
+      <stop offset="1" stop-color="#ffc1ad"/>
+    </linearGradient>
+    <linearGradient id="uva" x1=".23" y1="0" x2=".7" y2=".98">
+      <stop stop-color="#f1c7ff"/>
+      <stop offset=".27" stop-color="#bf92ff"/>
+      <stop offset=".45" stop-color="#a065ff"/>
+      <stop offset=".75" stop-color="#7132ed"/>
+      <stop offset="1" stop-color="#3c157f"/>
+    </linearGradient>
+    <linearGradient id="violeta" x1=".1" y1=".02" x2=".82" y2=".95">
+      <stop stop-color="#d8adff"/>
+      <stop offset=".26" stop-color="#bb88ff"/>
+      <stop offset=".72" stop-color="#9452ff"/>
+      <stop offset=".94" stop-color="#7738f1"/>
+      <stop offset="1" stop-color="#9e57ff"/>
+    </linearGradient>
+    <linearGradient id="mora" x1=".8" y1="0" x2=".26" y2="1">
+      <stop stop-color="#a669fc"/>
+      <stop offset=".28" stop-color="#8137e3"/>
+      <stop offset=".83" stop-color="#4a1aa6"/>
+      <stop offset="1" stop-color="#7733ed"/>
+    </linearGradient>
+    <linearGradient id="lavanda" x2=".45" y2=".92">
+      <stop stop-color="#b989fd"/>
+      <stop offset=".69" stop-color="#d6adff"/>
+      <stop offset="1" stop-color="#f2cdff"/>
+    </linearGradient>
+    <linearGradient id="bisel" x1="0" y1="0" x2=".12" y2="1">
+      <stop stop-color="#fff6ea" stop-opacity=".88"/>
+      <stop offset=".54" stop-color="#fff1e6" stop-opacity=".05"/>
+      <stop offset=".85" stop-color="#ffc1eb" stop-opacity=".12"/>
+      <stop offset="1" stop-color="#ffb4df" stop-opacity=".66"/>
+    </linearGradient>
+    <linearGradient id="reflejo" x1=".23" y1="0" x2=".38" y2="1">
+      <stop stop-color="white" stop-opacity=".5"/>
+      <stop offset="1" stop-color="white" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="crema" x1=".24" y1=".08" x2=".58" y2="1">
+      <stop stop-color="#fffef2"/>
+      <stop offset=".7" stop-color="#fff3d9"/>
+      <stop offset="1" stop-color="#ffd6af"/>
+    </linearGradient>
+    <linearGradient id="hueco" x1=".4" y1="0" x2=".5" y2="1">
+      <stop stop-color="#4a0d57" stop-opacity=".55"/>
+      <stop offset=".5" stop-color="#622266" stop-opacity=".15"/>
+      <stop offset="1" stop-color="#fffaff" stop-opacity=".56"/>
+    </linearGradient>
+    <filter id="sombra" x="-.25" y="-.25" width="1.5" height="1.5" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="5"/>
+    </filter>
+    <path id="dado" d="M0 21C0 4 2-2 14-12L51-42Q64-53 82-51L184-32Q205-28 205-9V94Q205 113 192 124L154 156Q143 166 124 165L20 146Q0 142 0 122Z"/>
+    <path id="frente" d="M4 22C4 6 10 2 25 5L115 22C131 25 137 31 137 48V139C137 156 131 162 115 159L24 142Q4 138 4 119Z"/>
+    <path id="arriba" d="M17-8 56-41Q66-50 83-47L180-29C194-26 196-22 186-14L151 15Q142 24 124 20L22 1Q7-2 17-8Z"/>
+    <path id="lado" d="M144 45C144 32 147 24 157 16L189-10Q201-19 201-4V95Q201 111 191 120L157 148Q144 158 144 141Z"/>
+    <g id="brillo" stroke-linecap="round">
+      <use xlink:href="#dado" stroke="url(#bisel)" stroke-width="1.8"/>
+      <use xlink:href="#frente" stroke="url(#bisel)" stroke-width="1.6"/>
+      <path d="M6 75V23Q6 3 25 7L115 24Q130 27 132 36C94 27 41 35 6 75Z" fill="url(#reflejo)" opacity=".5"/>
+      <path d="M11 68V23Q11 11 24 13L58 19" stroke="url(#reflejo)" stroke-width="5.5" opacity=".82"/>
+      <path d="M22 0 119 19C138 23 140 22 153 11L178-9" stroke="#fff8f5" stroke-opacity=".43" stroke-width="2.2"/>
+      <path d="M29-6 59-39Q65-47 80-45L130-36C94-37 60-26 29-6Z" fill="url(#reflejo)"/>
+      <path d="M51-30 59-37Q65-43 78-42" stroke="white" stroke-opacity=".63" stroke-width="3.7"/>
+      <path d="M103 18 121 21Q135 24 138 29" stroke="#fff6ef" stroke-width="3.4" opacity=".84"/>
+      <path d="M142 34Q142 26 153 18L168 6C152 24 146 36 143 99Z" fill="url(#reflejo)"/>
+      <path d="M200 18V94Q201 111 190 120L174 133" stroke="#ffcadc" stroke-width="2.3" opacity=".29"/>
+      <path d="M17 126Q19 133 33 136L100 151C57 146 19 146 17 126Z" fill="#fff4ce" opacity=".27"/>
+      <path d="M55 148 113 159Q131 163 136 150" stroke="#ffdbec" stroke-width="1.6" opacity=".43"/>
+      <ellipse cx="23" cy="14" rx="9" ry="3.5" fill="#fff8ef" opacity=".89"/>
+      <circle cx="12" cy="24" r="2.5" fill="white" opacity=".78"/>
+    </g>
+    <g id="punto">
+      <circle r="11.2" fill="url(#hueco)"/>
+      <circle cy=".7" r="9.4" fill="url(#crema)"/>
+      <path d="M-6-3Q-3-8 2-6" stroke="white" stroke-width="1.7" stroke-linecap="round"/>
+    </g>
+    <path id="corazon" d="M50 77C47 77 18.5 57 18.5 39.6 18.5 23.7 37.5 17.7 48.5 30.6Q50 32.5 51.5 30.6C62.5 17.7 81.5 23.7 81.5 39.6 81.5 57 53 77 50 77Z"/>
+    <path id="estrella" d="M0-16C2-4 4-2 13 0 4 2 2 4 0 16-2 4-4 2-13 0-4-2-2-4 0-16Z"/>
+  </defs>
+  <g stroke-linecap="round">
+    <path d="M17 140Q24 114 43 101M19 166Q19 160 20 154" stroke="#ff808a" stroke-width="4.8"/>
+    <path d="M9 118Q15 106 25 98" stroke="#ffbda7" stroke-width="3"/>
+    <path d="M425 224Q453 194 464 168M453 211Q466 195 471 183" stroke="#d099ff" stroke-width="4.6"/>
+    <path d="M397 251 413 237" stroke="#fac6ff" stroke-width="3.2"/>
+  </g>
+  <g transform="translate(348 131) rotate(34) scale(-.92 .92) translate(-102.5 -57)">
+    <use xlink:href="#dado" transform="translate(-3 6)" fill="#190830" opacity=".54" filter="url(#sombra)"/>
+    <use xlink:href="#dado" fill="url(#uva)"/>
+    <use xlink:href="#arriba" fill="url(#lavanda)"/>
+    <use xlink:href="#lado" fill="url(#mora)"/>
+    <use xlink:href="#frente" fill="url(#violeta)"/>
+    <use xlink:href="#brillo"/>
+    <g transform="matrix(1.39 .26 -.66 .54 66 -54)">
+      <use xlink:href="#punto" transform="translate(50 50) scale(1.13)"/>
+    </g>
+    <g transform="matrix(.66 -.54 0 1.42 139 26)">
+      <use xlink:href="#punto" x="26" y="27"/>
+      <use xlink:href="#punto" x="74" y="27"/>
+      <use xlink:href="#punto" x="26" y="73"/>
+      <use xlink:href="#punto" x="74" y="73"/>
+    </g>
+    <g transform="matrix(1.39 .26 0 1.42 0 0)">
+      <use xlink:href="#punto" x="25" y="25"/>
+      <use xlink:href="#punto" x="75" y="25"/>
+      <use xlink:href="#punto" x="50" y="50"/>
+      <use xlink:href="#punto" x="25" y="75"/>
+      <use xlink:href="#punto" x="75" y="75"/>
+    </g>
+  </g>
+  <g transform="translate(154 165) rotate(-24) translate(-102.5 -57)">
+    <use xlink:href="#dado" transform="translate(-2 6)" fill="#290521" opacity=".62" filter="url(#sombra)"/>
+    <use xlink:href="#dado" fill="url(#cereza)"/>
+    <use xlink:href="#arriba" fill="url(#salmon)"/>
+    <use xlink:href="#lado" fill="url(#frambuesa)"/>
+    <use xlink:href="#frente" fill="url(#coral)"/>
+    <use xlink:href="#brillo"/>
+    <g transform="matrix(1.39 .26 -.66 .54 66 -54)">
+      <use xlink:href="#punto" x="26" y="28"/>
+      <use xlink:href="#punto" x="74" y="72"/>
+    </g>
+    <g transform="matrix(.66 -.54 0 1.42 139 26)">
+      <use xlink:href="#punto" x="26" y="25"/>
+      <use xlink:href="#punto" x="50" y="50"/>
+      <use xlink:href="#punto" x="74" y="75"/>
+    </g>
+    <g transform="matrix(1.39 .26 0 1.42 0 0)">
+      <use xlink:href="#corazon" fill="url(#hueco)" stroke="url(#hueco)" stroke-width="5" stroke-linejoin="round"/>
+      <use xlink:href="#corazon" y="1" fill="#ffb29b"/>
+      <use xlink:href="#corazon" fill="url(#crema)"/>
+      <path d="M24 38Q26 28 36 29M55 34Q61 26 70 29" stroke="white" stroke-width="3.6" stroke-linecap="round"/>
+    </g>
+  </g>
+  <g fill="#fff2cb">
+    <use xlink:href="#estrella" transform="translate(72 38) rotate(-11) scale(1.22)"/>
+    <use xlink:href="#estrella" transform="translate(257 47) scale(.58)"/>
+    <use xlink:href="#estrella" transform="translate(315 263) rotate(10) scale(1.29)"/>
+    <use xlink:href="#estrella" transform="translate(469 86) rotate(14) scale(.82)"/>
+    <circle cx="39" cy="64" r="2.6"/>
+    <circle cx="425" cy="30" r="3.1"/>
+    <circle cx="440" cy="248" r="3.6"/>
+  </g>
+  <g fill="#ff789b">
+    <use xlink:href="#estrella" transform="translate(35 236) rotate(10) scale(.93)"/>
+    <use xlink:href="#estrella" transform="translate(479 128) scale(.62)"/>
+    <use xlink:href="#estrella" transform="translate(285 234) scale(.55)"/>
+    <circle cx="116" cy="39" r="3.6"/>
+    <circle cx="354" cy="274" r="3.3"/>
+  </g>
+</svg>
