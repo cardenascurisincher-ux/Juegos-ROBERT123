@@ -9,7 +9,7 @@ export default {
       try{return await roomApi(request,env)}
       catch{return Response.json({error:'No se pudo conectar con la sala. Vuelve a intentarlo.'},{status:503,headers:{'Cache-Control':'no-store'}})}
     }
-    const key=url.pathname==='/'?'/index.html':url.pathname;
+    const key=url.pathname==='/'?'/index.html':(url.pathname==='/privacidad'||url.pathname==='/privacidad/')?'/privacidad.html':url.pathname;
     if(!Object.hasOwn(files,key))return new Response('Página no encontrada',{status:404});
     if(key==='/type.woff2')return new Response(Uint8Array.from(atob(files[key]),c=>c.charCodeAt(0)),{
       headers:{'Content-Type':'font/woff2','Cache-Control':'public, max-age=604800'}

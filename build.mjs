@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs';
 const read = name => readFile(new URL(name, import.meta.url),'utf8');
 export async function bundle() {
   const assets = {};
-  const webFiles = ['index.html','styles.css','app.js','ui.js','game.js','icon.svg','boards.js','boards.css','ads.txt'];
+  const webFiles = ['index.html','styles.css','app.js','ui.js','game.js','icon.svg','boards.js','boards.css','ads.txt','privacidad.html'];
   for (const name of webFiles) assets['/'+name] = await read('web/'+name);
   for (const name of ['dados','cruz','minas']) assets['/'+name+'.svg'] = await read('arte/'+name+'.svg');
   assets['/font-license.txt'] = await read('arte/LICENSE');
