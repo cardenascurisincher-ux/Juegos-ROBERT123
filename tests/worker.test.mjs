@@ -51,7 +51,7 @@ function nextMove(s,dbState,n) {
     case 'tictac':return {index:[0,3,1,4,2][n]};
     case 'connect':return {index:n%2};
     case 'memory':return {index:dbState.secret[n%2?'lastIndexOf':'indexOf'](Math.floor(n/2))};
-    case 'wheel':return {choice:d.task?'done':'spin'};
+    case 'wheel':return {choice:!d.task?'spin':d.task==='NO'?'skip':'done'};
     case 'questions':return {choice:turn?'skip':'done'};
     case 'naval':return {index:dbState.secret[1-turn].flat().find(i=>d.shots[turn][i]===null)};
     case 'hangman':return {letter:[...dbState.secret[turn]].find(l=>!d.tracks[turn].used.includes(l))};
@@ -60,7 +60,7 @@ function nextMove(s,dbState,n) {
   }
 }
 
-async function runRoom(game,env) {
+async function runRoom(game,env,clock) {
   const credentials=[crypto.randomUUID(),crypto.randomUUID()];
   let s;
   const send=async(who,action,extra={},status=200)=>{
@@ -98,6 +98,18 @@ async function runRoom(game,env) {
       assert.deepEqual(fleet,stored.secret[me]);
       assert.deepEqual(fleet2,stored.secret[me2]);
     }
+    if(game==='wheel'&&s.duel.task){
+      assert.equal(s.duel.remainingMs,5000);
+      assert.equal(s.duel.revealAt,undefined);
+      clock.tick(2000);
+      const resumed=await send(1-s.turn,'state');
+      assert.equal(resumed.duel.remainingMs,3000);
+      assert.equal(resumed.duel.sector,s.duel.sector);
+      assert.equal(resumed.duel.task,s.duel.task);
+      assert.equal(resumed.version,s.version);
+      await send(s.turn,'play',{choice:'skip'},409);
+      clock.tick(3000);
+    }
     const input=nextMove(s,stored,count++);
     s=await send(s.turn,'play',input);
   }
@@ -120,7 +132,8 @@ async function runRoom(game,env) {
 }
 
 test('14 salas en paralelo, dos sesiones por sala, partida completa, revancha y cierre',async t=>{
+  t.mock.timers.enable({apis:['Date'],now:Date.now()});
   const env={DB:database()};
-  await Promise.all(gameIds.map(id=>runRoom(id,env)));
+  await Promise.all(gameIds.map(id=>runRoom(id,env,t.mock.timers)));
   t.diagnostic('Dos credenciales independientes en cada una de las 14 salas, Worker compilado y SQLite local.');
 });

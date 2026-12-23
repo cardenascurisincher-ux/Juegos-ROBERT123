@@ -119,3 +119,53 @@ test('AdSense se solicita una vez por pestaña HTTPS, nunca en invitaciones ni d
     hooks.deregister();
   }
 });
+
+test('ruleta muestra el veredicto al frenar, con el texto propio y el del rival',t=>{
+  t.mock.timers.enable({apis:['Date'],now:20000});
+  const s=applyMove(freshRound('wheel'),0,'start',0);
+  s.stake='brindis';s.names=['Sol','Mar'];
+  s.secret=[2,3,4,5,6,7,0,1];
+  for(const sector of [...s.secret]){
+    const active=()=>duelBoard(s,true);
+    applyMove(s,s.turn,'play',undefined,{choice:'spin'});
+    assert.equal(active().match(/>SÍ<\/b>/g).length,4);
+    assert.equal(active().match(/>NO<\/b>/g).length,4);
+    assert.match(active(),new RegExp('--angle:'+(-45*sector)+'deg'));
+    assert.match(active(),/--time:5000ms/);
+    t.mock.timers.tick(4999);
+    assert.match(active(),/La ruleta está girando/);
+    assert.doesNotMatch(active(),/data-choice|wheel-result|Te salvaste|Te toca tomar/);
+    t.mock.timers.tick(1);
+    assert.doesNotMatch(active(),/rolling/);
+    if(sector%2){
+      assert.match(active(),/¡NO!/);
+      assert.match(active(),/¡Qué suerte! Te salvaste del vaso lleno/);
+      assert.doesNotMatch(active(),/Reto cumplido|tomar|sorbo/);
+      assert.match(duelBoard(s,false),/Mar se salvó del vaso lleno/);
+      assert.match(active(),s.duel.count===7?/Ver resultado/:/Siguiente turno/);
+    }else{
+      assert.match(active(),/¡SÍÍÍ!/);
+      assert.match(active(),/¡Te toca tomar del vaso lleno!/);
+      assert.match(active(),/agua o jugo/);
+      assert.match(active(),/Reto cumplido/);
+      assert.match(active(),/Pasar/);
+      assert.match(duelBoard(s,false),/A Sol le toca tomar/);
+    }
+    assert.doesNotMatch(duelBoard(s,false),/data-choice/);
+    applyMove(s,s.turn,'play',undefined,{choice:sector%2?'skip':'done'});
+  }
+  assert.doesNotMatch(duelBoard(s,false),/vaso lleno/i);
+});
+
+test('la ruleta también respeta el reto que la pareja elige en lugar de Vaso lleno',t=>{
+  t.mock.timers.enable({apis:['Date'],now:10000});
+  const s=applyMove(freshRound('wheel'),0,'start',0);
+  s.stake='baile';s.names=['Sol','Mar'];
+  s.secret[0]=4;
+  applyMove(s,0,'play',undefined,{choice:'spin'});
+  t.mock.timers.tick(5000);
+  const html=duelBoard(s,true);
+  assert.match(html,/Baile privado/);
+  assert.match(html,/¡Te toca el reto!/);
+  assert.doesNotMatch(html,/vaso lleno/i);
+});

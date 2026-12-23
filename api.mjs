@@ -54,6 +54,12 @@ function roomView(room, me) {
   // Credentials live in separate database columns, never inside state.
   const {deck, cross, mines, secret, ...visible} = room.state;
   if (room.state.game === 'naval' && room.state.phase === 'playing') visible.fleet = secret[me];
+  // El reloj de cada teléfono puede ser distinto. Solo enviamos el tiempo
+  // restante del giro actual, incluso al entrar de nuevo con la misma sesión.
+  if (visible.duel?.revealAt) {
+    const {revealAt,...duel} = visible.duel;
+    visible.duel = {...duel, remainingMs:Math.max(0, revealAt - Date.now())};
+  }
   if (cross) visible.cross = crossView(room.state).cross;
   if (mines) visible.mines = minesView(room.state).mines;
   return {...visible, code: room.code, version: room.version, me};

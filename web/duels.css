@@ -170,3 +170,35 @@
  .mine-race{gap:2px}
  .mine-race .tile{touch-action:manipulation}
 }
+
+/* Ruleta SÍ / NO. El centro y la flecha quedan fijos mientras el disco frena. */
+.wheel-stake{display:flex;gap:9px;align-items:center;justify-content:center;margin:10px 0 18px;font-weight:800}
+.wheel-stake .pic{width:28px;height:28px}
+.wheel-stake small{color:var(--muted);font-weight:600;border-left:1px solid #ffffff38;margin-left:4px;padding-left:12px}
+.spinner.chance{width:min(82%,290px);max-width:none;margin:12px auto 24px;border-radius:50%;background:#faca87;box-shadow:0 0 32px #fb639436,0 6px 0 #9f5b44}
+.wheel-preview .spinner.chance{width:100%;margin:0}
+.chance .wheel{
+ background:radial-gradient(circle at 50% 50%,#32152888 4%,transparent 62%,#fff2 98%),
+ repeating-conic-gradient(from -22.5deg,#c42d64 0deg 44deg,#ffe9bc 44deg 45deg,#5941b3 45deg 89deg,#ffe9bc 89deg 90deg);
+ border:3cqw solid #ffcf83;
+ box-shadow:inset 0 0 0 1px #ffeeab, inset 0 0 16px #25112668;
+}
+.chance .wheel b{padding-top:11%;font:900 10cqw/1 DM,system-ui,sans-serif;letter-spacing:-.04em;text-shadow:0 2px 3px #21132bb0}
+.chance>i{position:absolute;inset:38%;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 40% 25%,#fff7be,#f4a742);border:1cqw solid #fff1cd;box-shadow:0 2px 9px #3513209c;font:900 13cqw/1 DM,sans-serif;color:#8d344f}
+.chance:before{content:'';position:absolute;inset:-1.5%;border-radius:50%;border:1px solid #fff2b7;box-shadow:0 0 0 2px #f79752a1}
+.chance:after{top:-3.5%;left:44%;width:12%;height:14%;background:#fff3bc;clip-path:polygon(0 0,100% 0,94% 44%,50% 100%,6% 44%)}
+.chance.rolling .wheel{animation:chance-turn var(--time) cubic-bezier(.16,.54,.21,1) var(--delay) both;will-change:transform}
+.rolling>i{animation:heartbeat .56s ease-in-out infinite alternate}
+@keyframes chance-turn{from{transform:rotate(var(--from))}to{transform:rotate(var(--angle))}}
+@keyframes heartbeat{to{transform:scale(1.09);box-shadow:0 0 16px #ffdb8c9c}}
+.wheel-wait{min-height:91px;display:grid;align-content:center;gap:4px;font-size:1.55rem;color:#ffe0a5;font-weight:900}
+.wheel-wait span{color:var(--muted);font-weight:600;font-size:.95rem}
+.wheel-result{margin:20px 0 14px;border-radius:18px;padding:16px 14px;animation:verdict .32s ease-out}
+.wheel-result.saved{background:#62eed81a;border:1px solid #7de5cb70;color:#8efade}
+.wheel-result.challenge{background:#ff588f1c;border:1px solid #ff77ac70;color:#ff99b8}
+.wheel-result strong{font-size:clamp(2rem,9vw,3rem);font-weight:1000;line-height:1}
+.wheel-result h2{font-size:clamp(1.2rem,5vw,1.5rem);color:var(--white);margin-top:8px;line-height:1.2}
+.wheel-result p{font-size:.94rem;color:#e1d4f3;margin-top:7px}
+@keyframes verdict{from{opacity:.1;transform:translateY(6px) scale(.96)}}
+@media(max-width:760px){.duel-wheel .spinner.chance{width:min(82%,30svh,250px)}}
+@media(prefers-reduced-motion:reduce){.chance.rolling .wheel{transform:rotate(22.5deg)}.chance.rolling:after{visibility:hidden}}

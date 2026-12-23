@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {applyMove, freshRound, gameIds} from '../shared.js';
-import {duelIds,alphabet} from '../duelos.js';
+import {duelIds,alphabet,wheelSpinMs,wheelSectors} from '../duelos.js';
 import {games} from '../web/ui.js';
 import {quizBank,wordPairs,wheelTasks,wheelLabels} from '../barajas.js';
 
@@ -83,9 +83,14 @@ test('memoria alterna tras un fallo y mantiene el turno cuando se forma un par',
   assert.equal(s.winner,1);
 });
 
-test('ruleta y conversación admiten pasar, sin duplicar consignas ni guardar respuestas',()=>{
+test('la ruleta anterior y las preguntas admiten pasar sin duplicar consignas',()=>{
   for(const game of ['wheel','questions']){
     const s=begin(game), seen=new Set();
+    if(game==='wheel'){
+      // El formato que ya estaba guardado en las salas antes de añadir SÍ y NO.
+      s.duel={scores:[0,0],last:null,count:0,total:8,task:null,sector:null};
+      s.secret=wheelTasks.map(([text],sector)=>({sector,text}));
+    }
     for(let n=0;n<s.duel.total;n++){
       if(game==='wheel'){
         assert.throws(()=>play(s,{choice:'done'}));
@@ -100,6 +105,10 @@ test('ruleta y conversación admiten pasar, sin duplicar consignas ni guardar re
     assert.equal(seen.size,s.duel.total);
     assert.equal(s.phase,'finished');
     assert.equal(s.winner,game==='wheel'?0:null);
+    if(game==='wheel'){
+      applyMove(s,0,'rematch');applyMove(s,1,'rematch');
+      assert.equal(s.duel.yesNo,true);
+    }
   }
 });
 
@@ -170,4 +179,53 @@ test('duelo de conocimientos da cinco oportunidades a cada persona',()=>{
   assert.equal(seen.size,10);
   assert.deepEqual(s.duel.scores,[5,0]);
   assert.equal(s.winner,0);
+});
+
+test('ruleta de 5 s, cuatro SÍ y cuatro NO, sin adelantar, falsificar ni duplicar jugadas',t=>{
+  t.mock.timers.enable({apis:['Date'],now:10000});
+  assert.equal(wheelSpinMs,5000);
+  assert.deepEqual(wheelSectors,['SÍ','NO','SÍ','NO','SÍ','NO','SÍ','NO']);
+  const s=begin('wheel');
+  assert.equal(s.secret.length,8);
+  s.secret=[0,1,2,3,4,5,6,7];
+  for(let i=0;i<8;i++){
+    assert.equal(s.turn,i%2);
+    assert.throws(()=>play(s,{choice:'skip'}),{status:409});
+    play(s,{choice:'spin',sector:7-i,task:'SÍ',revealAt:0});
+    assert.equal(s.duel.sector,i);
+    assert.equal(s.duel.task,wheelSectors[i]);
+    assert.equal(s.duel.revealAt,Date.now()+5000);
+    t.mock.timers.tick(4999);
+    const previous=structuredClone(s);
+    for(const choice of ['done','skip','spin'])assert.throws(()=>play(s,{choice}),{status:409});
+    assert.deepEqual(s,previous);
+    t.mock.timers.tick(1);
+    if(i%2)assert.throws(()=>play(s,{choice:'done'}),{status:409});
+    play(s,{choice:i%2||i===4?'skip':'done'});
+    assert.equal(s.duel.last.saved,i%2===1);
+    assert.equal(s.duel.last.skipped,i===4);
+    assert.equal(s.duel.revealAt,0);
+  }
+  assert.deepEqual(s.duel.scores,[3,0]);
+  assert.equal(s.winner,0);
+  assert.equal(s.phase,'finished');
+  applyMove(s,0,'rematch');applyMove(s,1,'rematch');
+  assert.equal(s.duel.task,null);
+  assert.equal(s.duel.sector,null);
+  assert.deepEqual(s.duel.scores,[0,0]);
+});
+
+test('todos los giros son independientes y es posible salvarse dos veces seguidas',t=>{
+  t.mock.timers.enable({apis:['Date'],now:10000});
+  t.mock.method(crypto,'getRandomValues',bytes=>bytes.fill(5));
+  const s=begin('wheel');
+  for(let n=0;n<8;n++){
+    play(s,{choice:'spin'});
+    assert.equal(s.duel.task,'NO');
+    t.mock.timers.tick(5000);
+    play(s,{choice:'skip'});
+  }
+  assert.equal(s.phase,'finished');
+  assert.equal(s.winner,null);
+  assert.deepEqual(s.duel.scores,[0,0]);
 });
