@@ -1,3 +1,5 @@
+import {wheelSectors,wheelSpinMs} from '../duelos.js';
+
 // Todas las figuras son SVG locales. También usamos estas piezas sobre el tablero.
 const shapes = {
   p:'<path d="M17 34Q19 31 19 25Q13 22 14 16A10 10 0 1 1 34 16Q35 22 29 25Q29 31 31 34Z"/>',
@@ -40,6 +42,18 @@ export function faceArt(i) {
   return `<svg class="face" viewBox="0 0 48 48" aria-hidden="true" fill="${['#ff8ba8','#ffd17b','#68d9ff','#ff9ee6','#6bf4ce','#ffb74c','#ffe499','#c4b4ff'][i]}">${faces[i]}</svg>`;
 }
 
+export function chanceWheel(sector=null,previous=null,remaining=0) {
+  const turn=360/wheelSectors.length;
+  const angle=-turn*(sector??0);
+  const from=-turn*(previous??0)-6*360;
+  const offset=Math.max(0,wheelSpinMs-remaining);
+  const rolling=remaining>0;
+  const style=`--angle:${angle}deg;--from:${from}deg;--time:${wheelSpinMs}ms;--delay:-${offset}ms`;
+  const labels=wheelSectors.map((label,i)=>`<b style="transform:rotate(${i*turn}deg)">${label}</b>`).join('');
+  return `<div class="spinner chance${rolling?' rolling':''}" aria-hidden="true" style="${style}"><div class="wheel">${labels}</div><i>✦</i></div>`;
+}
+
+// Las partidas de la versión anterior conservan sus símbolos originales.
 export function wheelArt(sector,spin) {
   const angle=sector===null?0:-45*sector;
   return `<div class="spinner" aria-hidden="true"><div class="wheel ${spin?'whirl':''}" style="--angle:${angle}deg">${['♪','✋','☀','☺','✦','✎','♥','♫'].map((symbol,i)=>`<b style="transform:rotate(${i*45}deg)">${symbol}</b>`).join('')}<i>✦</i></div></div>`;
@@ -69,7 +83,7 @@ function heroCenter(game) {
   }
 }
 export function duelArt(game) {
-  if(game==='wheel')return '<div class="wheel-preview">'+wheelArt(0,false)+'</div>';
+  if(game==='wheel')return '<div class="wheel-preview">'+chanceWheel()+'</div>';
   const gradients=[['rose','#ffb1bf','#fd3376'],['gold','#fff0af','#fdaa42'],['violet','#d3b6ff','#6f3eda']];
   return `<svg class="duel-art" viewBox="0 0 320 186" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round"><defs>${gradients.map(([id,a,b])=>`<linearGradient id="${id}" x2=".3" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`).join('')}</defs><ellipse fill="#1e102760" cx="160" cy="169" rx="99" ry="10"/><path fill="#ffe4aa" d="M46 29l4 12 11 4-11 4-4 12-4-12-11-4 11-4ZM282 107l4 10 9 4-9 4-4 10-4-10-9-4 9-4Z"/><circle cx="272" cy="28" r="4" fill="#ff83bc"/><circle cx="31" cy="110" r="3" fill="#d9abff"/>${heroCenter(game)}</svg>`;
 }

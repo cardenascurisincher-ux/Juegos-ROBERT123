@@ -1,7 +1,9 @@
 import {newChess, playChess} from './ajedrez.js';
-import {pairQuestions, wheelTasks, wordPairs, quizBank} from './barajas.js';
+import {pairQuestions, wordPairs, quizBank} from './barajas.js';
 
 export const duelIds = ['chess','tictac','connect','memory','wheel','questions','naval','hangman','rps','quiz'];
+export const wheelSpinMs = 5000;
+export const wheelSectors = ['SÍ','NO','SÍ','NO','SÍ','NO','SÍ','NO'];
 export const alphabet = 'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ';
 
 function duelRequire(ok, message = 'Esa jugada no está disponible.', status = 409) {
@@ -54,8 +56,9 @@ export function freshDuel(game, draw) {
       duel.open = [];
       break;
     case 'wheel':
-      secret = shuffled(wheelTasks.map((a,i) => ({sector:i, text:a[draw(a.length)]})),draw);
-      Object.assign(duel,{count:0, total:8, task:null, sector:null});
+      // Sorteos independientes. El cliente nunca elige el sector ni el tiempo.
+      secret = Array.from({length:8}, () => draw(wheelSectors.length));
+      Object.assign(duel,{yesNo:true, count:0, total:secret.length, task:null, sector:null, revealAt:0});
       break;
     case 'questions':
       secret = shuffled(pairQuestions,draw).slice(0,10);
@@ -146,14 +149,31 @@ function playPrompt(state,me,choice) {
   if (wheel && !d.task) {
     duelRequire(choice === 'spin','Primero gira la ruleta.');
     const item = state.secret.shift();
-    d.task = item.text;
-    d.sector = item.sector;
+    if (d.yesNo) {
+      d.sector = item;
+      d.task = wheelSectors[item];
+      d.revealAt = Date.now() + wheelSpinMs;
+    } else {
+      // Una sala anterior conserva sus tarjetas hasta la revancha.
+      d.task = item.text;
+      d.sector = item.sector;
+    }
     return;
+  }
+  if (d.yesNo) {
+    duelRequire(Date.now() >= d.revealAt,'La ruleta todavía está girando.');
+    duelRequire(d.task !== 'NO' || choice === 'skip','Te salvaste. Continúa sin hacer el reto.');
   }
   duelRequire(choice === 'done' || choice === 'skip');
   if (choice === 'done') d.scores[me]++;
   d.count++;
   d.last = {player:me, skipped:choice === 'skip'};
+  if (d.yesNo) {
+    d.last.sector = d.sector;
+    d.last.saved = d.task === 'NO';
+    if (d.last.saved) d.last.skipped = false;
+    d.revealAt = 0;
+  }
   d.task = null;
   if (d.count === d.total) {
     if (wheel) finishDuel(state);

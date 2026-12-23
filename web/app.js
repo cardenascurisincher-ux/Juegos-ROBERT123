@@ -11,6 +11,7 @@ const stage=$('stage'), modal=$('modal'), nav=$('navAction');
 for(const item of document.querySelectorAll('[data-icon]')) item.innerHTML=icon(item.dataset.icon,18);
 const button=(act,label,cls='primary',extra='')=>`<button type="button" class="${cls}" data-act="${act}" ${extra}>${label}</button>`;
 let stake='beso', game='dice', room=null, token='', preview=null, busy=false;
+let wheelTimer, pickedStake=false;
 let pollId, toastId, tick, time=30, readCount=0, pauseUntil=0, localSettings;
 const online=()=>Boolean(room?.code);
 const canAct=()=> !online() || room.turn===room.me;
@@ -46,7 +47,7 @@ function showEntryAd(){
  document.head.append(script);
 }
 function home(msg=''){
- clearTimeout(pollId);stopClock();readCount++;room=null;token='';preview=null;
+ clearTimeout(wheelTimer);clearTimeout(pollId);stopClock();readCount++;room=null;token='';preview=null;
  $('network').hidden=true;history.replaceState(null,'','/');
  if(modal.open)modal.close();
  $('findGames').hidden=false;
@@ -64,16 +65,21 @@ function home(msg=''){
  ${button('create',icon('plus')+'Crear sala','primary full')}
  ${button('local',icon('phone',18)+'Jugar en un solo celular','ghost full')}
  </section></div>`;
- chooseStake();selectGame();
+ selectGame();
  if(msg)notice(msg);
+}
+function stakeText(g,id){
+ if(g==='wheel'&&id==='brindis')return 'Con SÍ, toma un sorbo de agua o jugo de tu vaso lleno. Con NO, ¡te salvaste! Siempre puedes pasar.';
+ return stakes[id][1];
 }
 function chooseStake(){
  for(const item of stage.querySelectorAll('[data-id]'))item.setAttribute('aria-pressed',String(item.dataset.id===stake));
- $('description').innerHTML=icon('heart',21)+'<p>'+stakes[stake][1]+'</p>';
+ $('description').innerHTML=icon('heart',21)+'<p>'+stakeText(game,stake)+'</p>';
 }
 function selectGame(){
+ chooseStake();
  for(const b of stage.querySelectorAll('.mode-btn'))b.setAttribute('aria-pressed',String(b.dataset.act===game));
- $('purpose').textContent=!['cards','questions'].includes(game)?'Elijan el reto para quien pierda el duelo.':'Elijan un reto para compartir al terminar la partida.';
+ $('purpose').textContent=game==='wheel'?'Elijan el reto que les tocará si sale SÍ.':!['cards','questions'].includes(game)?'Elijan el reto para quien pierda el duelo.':'Elijan un reto para compartir al terminar la partida.';
  const image={dice:'dados',cross:'cruz',mines:'minas'}[game];
  $('gameInfo').innerHTML=`<div class="heroArt">${image?'<img src="/'+image+'.svg" alt="">':game==='cards'?cardsArt:duelArt(game)}</div>
  <h2>${gameName(game)}</h2><p>${games[game][2]}</p>`;
@@ -86,7 +92,7 @@ function setup(mode){
  const settings=local && g==='cards'?`<fieldset><legend>Elijan las cartas</legend><div class="chip-list">${Object.entries(categories).map(([key,c])=>`<label><input name="pack" type="checkbox" checked value="${key}">${c.label}</label>`).join('')}</div></fieldset>
  <fieldset><legend>¿Cuántas cartas?</legend><div class="chip-list">${[6,12,18].map(n=>`<label><input type="radio" name="rounds" value="${n}" ${n===12?'checked':''}>${n}</label>`).join('')}</div></fieldset>`:'';
  pop(join?'Únete a la sala':local?'Jueguen juntos':'Crea tu sala',
- `<div class="brief">${art(s)}<div><strong>${stakes[s][0]}</strong><p>${stakes[s][1]}</p></div></div>
+ `<div class="brief">${art(s)}<div><strong>${stakes[s][0]}</strong><p>${stakeText(g,s)}</p></div></div>
  <form data-form="${mode}">
  ${local?nameField('Primer apodo','name','Persona 1')+nameField('Segundo apodo','other','Persona 2'):nameField()}
  ${settings}
@@ -191,6 +197,7 @@ function receive(s){
  if(s.phase==='closed'){
   storage.del(s.code);home('Se cerró la sala.');return;
  }
+ if(s.duel?.remainingMs!=null)s.duel.revealAt=Date.now()+s.duel.remainingMs;
  room=s;game=s.game;stake=s.stake;
  resetDuel(s,old);
  $('findGames').hidden=true;
@@ -204,6 +211,7 @@ function receive(s){
  queuePoll();
 }
 function render(rolled=false){
+ clearTimeout(wheelTimer);
  stopClock();
  const s=room;
  const label=online()?`<span class="room-code">Sala <b>${s.code}</b></span>`:'<span>Un solo celular</span>';
@@ -260,9 +268,13 @@ function render(rolled=false){
   }
  }
  $('panel').innerHTML=html+(s.phase==='finished'?'':brief());
+ if(s.phase==='playing'&&s.duel?.revealAt&&$('panel').querySelector('.rolling')){
+  wheelTimer=setTimeout(()=>{if(room===s)render()},Math.max(0,s.duel.revealAt-Date.now())+16);
+ }
 }
 function brief(){
- return `<div class="brief"><div>${art(stake)}</div><div><strong>${stakes[stake][0]}</strong><p>${stakes[stake][1]}</p></div></div>`;
+ if(room.duel?.yesNo&&['playing','finished'].includes(room.phase))return '';
+ return `<div class="brief"><div>${art(stake)}</div><div><strong>${stakes[stake][0]}</strong><p>${stakeText(game,stake)}</p></div></div>`;
 }
 function board(rolling){
  return `<div class="board">${room.names.map((name,i)=>{
@@ -373,6 +385,10 @@ document.addEventListener('click',event=>{
  if(a==='dismiss'){if(!busy)modal.close();return}
  if(busy)return;
  if(!room&&Object.hasOwn(games,a)){
+  if(!pickedStake){
+   if(a==='wheel')stake='brindis';
+   else if(game==='wheel')stake='beso';
+  }
   game=a;
   const searching=modal.open;
   if(searching)modal.close();
@@ -384,7 +400,7 @@ document.addEventListener('click',event=>{
   case 'home': if(room)confirmExit();else home();return;
   case 'rules':rules();return;
   case 'privacy':privacy();return;
-  case 'pick':stake=b.dataset.id;chooseStake();return;
+  case 'pick':pickedStake=true;stake=b.dataset.id;chooseStake();return;
   case 'duel':duelInput(b,room,render,input=>perform(()=>move('play',undefined,input)));return;
   case 'games':gameFinder();return;
   case 'refresh':listRooms();return;

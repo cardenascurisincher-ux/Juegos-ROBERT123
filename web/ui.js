@@ -49,7 +49,7 @@ export const games={
  tictac:['Tres en raya','Tres en raya','Forma una línea de tres con tu símbolo en horizontal, vertical o diagonal.','michi equis ceros gato tic tac toe'],
  connect:['Conecta cuatro','Conecta 4','Suelta una ficha en la columna que elijas. Alinea cuatro para ganar.','conecta 4 cuatro en raya fichas'],
  memory:['Memoria en pareja','Memoria','Voltea dos cartas. Cada par te da un punto y otro turno. Hay ocho pares.','pares parejas cartas iguales'],
- wheel:['Ruleta de retos','Ruleta','Giren la ruleta por turnos. Cada reto cumplido suma un punto. Siempre pueden pasar.','azar girar desafios'],
+ wheel:['Ruleta de retos','Ruleta','¿SÍ o NO? Gira la ruleta. Si sale SÍ, te toca el reto. Si sale NO, ¡te salvaste!','azar girar desafios'],
  questions:['Preguntas para parejas','Preguntas','Diez preguntas para conocerse mejor. Conversen en privado o pasen a la siguiente.','conversar conocer pareja amor'],
  naval:['Batalla naval','Batalla naval','Descubre la flota rival. Gana quien hunda los cuatro barcos primero.','barcos hundir flota mar'],
  hangman:['Ahorcado','Ahorcado','Una palabra para cada uno y seis errores posibles. Adivinen por turnos.','letras palabra adivinar'],
