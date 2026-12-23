@@ -1,7 +1,7 @@
 ENTRE DOS
 
 Abre la carpeta del proyecto en Visual Studio Code con Node.js 24 instalado.
-Los cuatro juegos son Duelo de dados, Cartas en pareja, CruciLetras y Buscaminas.
+El catálogo incluye 14 juegos para jugar en línea o en un mismo celular.
 Ejecuta npm start y abre http://127.0.0.1:5173 en dos pestañas.
 La prueba local utiliza una base de datos en memoria y se reinicia al cerrar el servidor.
 Para jugar en dos celulares, abre la web publicada en ambos dispositivos.
@@ -11,4 +11,4 @@ En cada sala privada solo pueden entrar quienes conozcan el código o el enlace.
 Ejecuta npm test para probar las reglas y el acceso a las salas.
 Ejecuta npm run build para generar el Worker con los archivos de la web.
 Las migraciones de las salas están en drizzle. El servidor publicado usa D1 con el nombre DB.
-La publicidad aún no está conectada.
+El anuncio de inicio se solicita por HTTPS, una vez por pestaña, fuera de las invitaciones.

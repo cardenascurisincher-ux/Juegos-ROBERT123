@@ -1,6 +1,6 @@
 # Entre Dos
 
-Cuatro juegos con retos opcionales para dos personas adultas. Pueden compartir un celular o crear una sala para jugar desde dos dispositivos.
+Catorce juegos con retos opcionales para dos personas adultas. Pueden compartir un celular o crear una sala para jugar desde dos dispositivos.
 
 ## Ejecutar en una computadora
 
@@ -19,7 +19,17 @@ Para probar la conexión, crea una sala en una ventana y entra con el código de
 - **Duelo de dados**. Marca los seis números antes que tu pareja. Si repites un número, pasa el turno. Cada cara tiene probabilidad de 1/6 en cada tirada. En línea, el servidor realiza el sorteo y conserva las ocho últimas tiradas.
 - **Cartas en pareja**. Túrnense para revelar una carta, completar el reto o pasar.
 - **CruciLetras**. Elige una pista y escribe tu respuesta. Cada acierto suma un punto. El turno cambia después de responder o pasar.
-- **Buscaminas**. El primer movimiento es seguro. Cada casilla descubierta suma un punto. Quien active una mina pierde. Si descubren todas las casillas seguras, gana quien tenga más puntos.
+- **Buscaminas**. Encuentra 25 de las 49 minas del tablero de 12 × 12. La primera apertura es segura. Una mina suma un punto y permite repetir. Una apertura segura cede el turno. Las banderas no puntúan. Las salas creadas con la versión de 6 × 6 mantienen las reglas anteriores hasta la revancha.
+- **Ajedrez**. Quien abre lleva las blancas. Incluye enroque, captura al paso, promoción, jaque mate y tablas automáticas.
+- **Tres en raya**. Completa una línea de tres símbolos.
+- **Conecta cuatro**. Elige la columna para soltar tu ficha y alinea cuatro.
+- **Memoria en pareja**. Descubre ocho pares. Cada pareja otorga un punto y conserva el turno.
+- **Ruleta de retos**. Ocho giros sin repetir categorías. Cada reto completado suma un punto. Pueden pasar.
+- **Preguntas para parejas**. Diez preguntas para conversar. La aplicación solo registra si se respondió o se pasó.
+- **Batalla naval**. Cada jugador recibe cuatro barcos distribuidos al azar en 8 × 8. Disparen por turnos hasta hundir la flota rival.
+- **Ahorcado**. Una palabra por jugador, de la misma longitud y categoría. Cada letra revelada puntúa. Resolver la palabra añade los intentos restantes de seis.
+- **Piedra, papel o tijera**. Las elecciones se muestran al completar cada mano. Gana quien consiga tres puntos.
+- **Duelo de conocimientos**. Cinco preguntas por persona, con cuatro opciones cada una.
 
 Usa **Buscar juegos**, elige el juego y acuerda un reto antes de empezar. Puedes invitar por WhatsApp, enlace o código. Las salas son privadas por defecto. Si marcas una sala como pública, otras personas podrán encontrar su juego, reto y código en **Buscar salas** hasta que se ocupe el segundo lugar. Las salas vencen tras dos horas sin jugadas. Al terminar pueden pedir una revancha. Ambos pueden pasar o detener la partida.
 
@@ -33,7 +43,7 @@ Si el repositorio remoto está vacío, abre la terminal en esta carpeta. Sustitu
 git init -b main
 git add .
 git status
-git commit -m "Entre Dos con cuatro juegos y salas para dos"
+git commit -m "Entre Dos con catorce juegos y salas para dos"
 git remote add origin https://github.com/TU_USUARIO/TU_REPOSITORIO.git
 git push -u origin main
 ```
@@ -45,14 +55,16 @@ git push -u origin main
 - **Servidor Node.js**. Utiliza una instancia con Node.js 24 y `npm start`. Configura `HOST=0.0.0.0`, el `PORT` asignado por el proveedor y `PUBLIC_ORIGIN` con el origen HTTPS real, por ejemplo `https://juego.ejemplo.com`. Esta opción usa memoria y pierde las salas al reiniciar.
 - **Worker con D1**. Ejecuta la migración `drizzle/0000_salas.sql` una vez sobre una base nueva y vincúlala con el nombre `DB`. Publica `dist/server/index.js` como módulo Worker. En este modo, las salas se guardan en D1.
 
-GitHub Pages por sí solo no ejecuta la API de salas. El repositorio incluye el esquema SQL y los recursos del juego. Las partidas reales y las credenciales de alojamiento quedan fuera. La publicidad está desactivada.
+GitHub Pages por sí solo no ejecuta la API de salas. El repositorio incluye el esquema SQL y los recursos del juego. Las partidas reales y las credenciales de alojamiento quedan fuera. Se conserva un único bloque manual de AdSense en el inicio por HTTPS, una vez por pestaña. El bloque se oculta al entrar en una partida. Las invitaciones directas omiten la carga del anuncio. Las pruebas simulan el script sin tráfico publicitario real.
+
+Antes de actualizar producción, ejecuta las pruebas con Node.js 24. Incluyen partidas contra el Worker compilado, dos sesiones por sala y SQLite en memoria. Conserva la vinculación de D1 existente. Esta ampliación no requiere migraciones.
 
 ## Archivos principales
 
 | Ruta | Función |
 | --- | --- |
 | `web/` y `arte/` | Interfaz, tableros, ilustraciones, fuente DM Sans y su licencia |
-| `shared.js`, `cruz.js` y `minas.js` | Reglas de los juegos y turnos |
+| `shared.js`, `cruz.js`, `minas.js`, `duelos.js`, `ajedrez.js` y `barajas.js` | Reglas de los juegos y turnos |
 | `api.mjs` y `worker.mjs` | API de salas y entrega de la web |
 | `server.mjs` y `local-db.mjs` | Servidor local y adaptador SQLite |
 | `drizzle/` | Estructura de la base de datos |

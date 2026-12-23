@@ -3,6 +3,9 @@ import {cards,categories,shuffle} from './game.js';
 import {esc,icon,stakes,art,die,gameName,games,cardsArt} from './ui.js';
 import {puzzle,clearBoardChoice,selectWord,toggleFlag,historyStrip,finishText} from './boards.js';
 
+import {duelArt} from './illustrations.js';
+import {duelBoard,duelResult,duelRules,duelInput,resetDuel} from './duels.js';
+
 const $=id=>document.getElementById(id);
 const stage=$('stage'), modal=$('modal'), nav=$('navAction');
 for(const item of document.querySelectorAll('[data-icon]')) item.innerHTML=icon(item.dataset.icon,18);
@@ -55,8 +58,8 @@ function home(msg=''){
  <div class="options" role="group" aria-label="Elige un reto">
  ${Object.entries(stakes).map(([id,[title]])=>button('pick',art(id)+'<span>'+title+'</span><b>'+icon('check',15)+'</b>','choice',`data-id="${id}"`)).join('')}
  </div><div id="description" class="description" aria-live="polite"></div></section>
- <section class="mode" aria-label="Elegir juego"><div class="modes">
- ${Object.entries(games).map(([id,entry])=>button(id,icon(id,19)+entry[1],'mode-btn')).join('')}
+ <section class="mode" aria-label="Elegir juego"><div class="modes" role="group" aria-label="14 juegos">
+ ${Object.entries(games).map(([id,entry])=>button(id,icon(id,19)+entry[1],'mode-btn','aria-label="'+entry[0]+'" title="'+entry[0]+'"')).join('')}
  </div><div class="mode-inside" id="gameInfo"></div>
  ${button('create',icon('plus')+'Crear sala','primary full')}
  ${button('local',icon('phone',18)+'Jugar en un solo celular','ghost full')}
@@ -70,9 +73,9 @@ function chooseStake(){
 }
 function selectGame(){
  for(const b of stage.querySelectorAll('.mode-btn'))b.setAttribute('aria-pressed',String(b.dataset.act===game));
- $('purpose').textContent=game!=='cards'?'Elijan el reto para quien pierda el duelo.':'Elijan un reto para compartir al terminar las cartas.';
+ $('purpose').textContent=!['cards','questions'].includes(game)?'Elijan el reto para quien pierda el duelo.':'Elijan un reto para compartir al terminar la partida.';
  const image={dice:'dados',cross:'cruz',mines:'minas'}[game];
- $('gameInfo').innerHTML=`<div class="heroArt">${image?'<img src="/'+image+'.svg" alt="">':cardsArt}</div>
+ $('gameInfo').innerHTML=`<div class="heroArt">${image?'<img src="/'+image+'.svg" alt="">':game==='cards'?cardsArt:duelArt(game)}</div>
  <h2>${gameName(game)}</h2><p>${games[game][2]}</p>`;
 }
 function nameField(label='Tu apodo',key='name',example='Escribe tu apodo'){
@@ -112,7 +115,7 @@ async function listRooms(){
  }catch{target.textContent='No se pudo consultar la lista. Pulsa Actualizar.'}
 }
 function gameFinder(){
- pop('Buscar juegos',`<label class="field">Nombre o tipo de juego<input type="search" id="query" placeholder="Dados, crucigrama, minas…" autocomplete="off"></label><div id="foundGames" class="finder" aria-live="polite"></div>`);
+ pop('Buscar juegos',`<label class="field">Nombre o tipo de juego<input type="search" id="query" placeholder="Ajedrez, memoria, minas…" autocomplete="off"></label><div id="foundGames" class="finder" aria-live="polite"></div>`);
  const normalize=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\s]/g,'');
  function filter(){
   const term=normalize($('query').value);
@@ -189,6 +192,7 @@ function receive(s){
   storage.del(s.code);home('Se cerró la sala.');return;
  }
  room=s;game=s.game;stake=s.stake;
+ resetDuel(s,old);
  $('findGames').hidden=true;
  if(!old||old.phase!==s.phase||old.turn!==s.turn||old.round!==s.round)clearBoardChoice();
  $('network').hidden=true;
@@ -203,7 +207,7 @@ function render(rolled=false){
  stopClock();
  const s=room;
  const label=online()?`<span class="room-code">Sala <b>${s.code}</b></span>`:'<span>Un solo celular</span>';
- stage.innerHTML=`<section class="arena ${s.phase}"><div class="arenaTop">${label}<span>${icon(s.game,18)} ${gameName(s.game)} · Partida ${s.round}</span></div>
+ stage.innerHTML=`<section class="arena ${s.phase} ${s.duel?'duel duel-'+s.game:''}"><div class="arenaTop">${label}<span>${icon(s.game,18)} ${gameName(s.game)} · Partida ${s.round}</span></div>
  <div class="panel" id="panel"></div></section>`;
  let html='';
  const host=!online()||s.me===0;
@@ -217,7 +221,7 @@ function render(rolled=false){
   <div class="status"><i></i>Esperando a tu pareja…</div>
   <p class="fine">Deja esta pestaña abierta. La sala caduca tras dos horas de inactividad.</p>`;
  }else if(s.phase==='ready'){
-  const firstQuestion=s.game==='dice'?'¿Quién lanza primero?':s.game==='cards'?'¿Quién saca la primera carta?':'¿Quién empieza?';
+  const firstQuestion=s.game==='chess'?'¿Quién juega con blancas?':s.game==='dice'?'¿Quién lanza primero?':s.game==='cards'?'¿Quién saca la primera carta?':'¿Quién empieza?';
   html=`<div class="spark">✦</div><h1>${firstQuestion}</h1>
    <p>${host?'Elige a una persona para comenzar.':name0+' elegirá quién empieza.'}</p>
    <div class="starters">${s.names.map((n,i)=>button('start',`<span class="avatar">${esc(Array.from(n)[0].toUpperCase())}</span><strong>${esc(n)}</strong><small>${online()&&s.me===i?'Tú':'Jugador '+(i+1)}</small>`,'starter player'+i,'data-first="'+i+'"'+(!host?' disabled':''))).join('')}</div>
@@ -231,9 +235,9 @@ function render(rolled=false){
    const winner=s.winner;
    const accepted=s.rematch[s.me],offer=s.rematch[1-s.me];
    html=`<div class="victory">${icon('crown',42)}</div>
-    <h1>${winner!==null?'¡Ganó '+esc(s.names[winner])+'!':s.game==='cards'?'¡Partida terminada!':'¡Empate!'}</h1>
-    <p>${finishText(s)}</p>
-    ${dice?board(rolled)+historyStrip(s):s.game==='cards'?'':puzzle(s,false)}${brief()}
+    <h1>${winner!==null?'¡Ganó '+esc(s.names[winner])+'!':['cards','questions'].includes(s.game)?'¡Partida terminada!':'¡Empate!'}</h1>
+    <p>${s.duel?duelResult(s):finishText(s)}</p>
+    ${s.duel?duelBoard(s,false):dice?board(rolled)+historyStrip(s):s.game==='cards'?'':puzzle(s,false)}${brief()}
     ${button('rematch',accepted?'Esperando la revancha…':offer?'Aceptar revancha':'Revancha','primary full',accepted?'disabled':'')}
     ${button('quit','Elegir otro reto','ghost full')}`;
   }else if(s.game==='dice'){
@@ -242,6 +246,8 @@ function render(rolled=false){
    html=`<h1>${online()&&myTurn?'¡Es tu turno!':'Turno de '+who}</h1>
     <p class="result" aria-live="polite">${update}</p>${board(rolled)}
     ${button('roll',icon('dice',23)+(myTurn?'Lanzar dado':'Esperando a '+who+'…'),'primary full',myTurn?'':'disabled')}${historyStrip(s)}`;
+  }else if(s.duel){
+   html=`<h1>${online()&&myTurn?'¡Es tu turno!':'Turno de '+who}</h1>${duelBoard(s,myTurn)}`;
   }else if(s.game==='cross'||s.game==='mines'){
    html=`<h1>${online()&&myTurn?'¡Es tu turno!':'Turno de '+who}</h1>${puzzle(s,myTurn)}`;
   }else{
@@ -345,9 +351,9 @@ function rules(){
  <h3>Duelo de dados</h3><p>Quien crea la sala elige quién empieza. Cada número nuevo se marca en tu tablero y te permite seguir lanzando. Si repites uno de tus números, le toca a tu pareja.</p>
  <p>Gana quien marque del 1 al 6 primero. Cada cara tiene la misma probabilidad en cada lanzamiento, incluso si acaba de salir. Las tiradas repetidas aparecen con borde discontinuo.</p>
  <h3>CruciLetras</h3><p>Toca una casilla o una pista horizontal (H) o vertical (V). Escribe la palabra entera, incluidas las letras que ya aparezcan. Cada acierto suma un punto. Los turnos se alternan al responder o pasar. Tras dos fallos en la misma palabra recibirán una letra de ayuda. Al completar el tablero, gana quien sume más puntos.</p>
- <h3>Buscaminas</h3><p>Hay seis minas. La primera apertura es segura. Cada casilla que descubras suma un punto y después juega tu pareja. Los números indican cuántas minas hay alrededor. Activa «Bandera» para marcar o desmarcar una casilla sin perder el turno.</p>
- <p>Si pisas una mina, gana tu pareja. Si descubren todas las casillas seguras, gana quien tenga más puntos. En caso de empate, pueden compartir el reto o pedir revancha.</p>
+ <h3>Buscaminas</h3><p>${room?.mines&&!room.mines.target?'Esta partida usa las reglas anteriores. Evita las seis minas y suma puntos al abrir casillas seguras.':'En el tablero de 12 × 12 hay 49 minas. Gana quien encuentre 25. La primera apertura es segura. Si encuentras una mina, sumas un punto y juegas otra vez. Si abres una casilla segura, pasa el turno.'} Los números indican las minas vecinas. Usa «Bandera» para marcar o desmarcar casillas sin sumar puntos ni perder el turno.</p>
  <h3>Cartas en pareja</h3><p>Revelen una carta por turno y elijan si quieren hacerla o pasar. En línea hay 12 cartas. En un solo celular pueden elegir la duración y las categorías. Si solo eligen una, hay hasta 12 cartas. El reto final se comparte.</p>
+ ${duelRules()}
  <p>Quien pierde puede hacer el reto o pasar. Para la revancha en línea, ambos deben aceptar. Pueden parar cuando quieran.</p></div>${button('dismiss','Entendido','primary full')}`);
 }
 function privacy(){
@@ -366,12 +372,20 @@ document.addEventListener('click',event=>{
  const a=b.dataset.act;
  if(a==='dismiss'){if(!busy)modal.close();return}
  if(busy)return;
+ if(!room&&Object.hasOwn(games,a)){
+  game=a;
+  const searching=modal.open;
+  if(searching)modal.close();
+  selectGame();
+  if(searching)$('gameInfo').scrollIntoView({block:'center'});
+  return;
+ }
  switch(a){
   case 'home': if(room)confirmExit();else home();return;
   case 'rules':rules();return;
   case 'privacy':privacy();return;
   case 'pick':stake=b.dataset.id;chooseStake();return;
-  case 'dice':case 'cards':case 'mines':case 'cross':game=a;if(modal.open)modal.close();selectGame();return;
+  case 'duel':duelInput(b,room,render,input=>perform(()=>move('play',undefined,input)));return;
   case 'games':gameFinder();return;
   case 'refresh':listRooms();return;
   case 'preview':perform(()=>inspect(b.dataset.code));return;

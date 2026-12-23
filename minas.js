@@ -1,7 +1,8 @@
 export function freshMines() {
-  const size = 6;
+  const size = 12, target = 25;
   return {mines: {
-    size, total: 6, bombs: null,
+    // Con 2 × meta − 1 nunca se agotan las minas antes de que alguien gane.
+    size, target, total: 2 * target - 1, bombs: null,
     cells: Array(size * size).fill(-1),
     flags: [], owners: Array(size * size).fill(null),
     scores: [0, 0], last: null
@@ -11,7 +12,7 @@ export function freshMines() {
 export function minesView(state) {
   const {size, total, cells, flags, owners, scores, last} = state.mines;
   return {mines: {
-    size, total, cells: [...cells], flags: [...flags],
+    size, total, ...(state.mines.target ? {target: state.mines.target} : {}), cells: [...cells], flags: [...flags],
     owners: [...owners], scores: [...scores], last: last && {...last}
   }};
 }
@@ -73,6 +74,26 @@ export function playMines(state, me, action, input, drawIndex) {
   if (flag !== -1) throw minesError(409, 'Quita la bandera antes de abrir la casilla.');
   if (!board.bombs) board.bombs = minesPlace(board, index, drawIndex);
   const hit = board.bombs.includes(index);
+  if (board.target) {
+    if (hit) {
+      board.cells[index] = 9;
+      board.owners[index] = me;
+      board.scores[me]++;
+      if (board.scores[me] === board.target) {
+        state.winner = me;
+        state.phase = 'finished';
+        board.flags = [];
+        for (const i of board.bombs) board.cells[i] = 9;
+      }
+    } else {
+      minesReveal(board, me, index);
+      state.turn = 1 - me;
+    }
+    board.last = {player: me, index, hit, gained: hit ? 1 : 0};
+    return;
+  }
+
+  // Las salas de 6 × 6 guardadas antes de la actualización terminan con sus reglas.
   const gained = hit ? 0 : minesReveal(board, me, index);
   board.scores[me] += gained;
   board.last = {player: me, index, hit, gained};
