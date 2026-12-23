@@ -3,6 +3,9 @@ import {crossView} from './cruz.js';
 import {minesView} from './minas.js';
 
 const roomAlphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+// Las pestañas de la primera versión solo conocen estos cuatro juegos.
+const firstCatalog = ['dice','cards','cross','mines'];
+const updateMessage = 'Esta sala necesita una versión más reciente. Recarga la página y vuelve a ingresar el código.';
 const roomTTL = 2 * 60 * 60 * 1000;
 const roomStakes = new Set(['brindis', 'prenda', 'beso', 'pose', 'masaje', 'secreto', 'baile', 'libre']);
 const roomActions = new Set(['create', 'list', 'preview', 'join', 'state', 'start', 'roll', 'reveal', 'complete', 'pass', 'rematch', 'leave', 'guess', 'skipWord', 'openCell', 'flag', 'play']);
@@ -14,7 +17,7 @@ function generateRoomCode() {
 }
 
 function parseRoomCode(value) {
-  const code = typeof value === 'string' ? value.trim().toUpperCase() : '';
+  const code = typeof value === 'string' ? value.replace(/[\s\u200B-\u200D\uFEFF–—-]/g,'').toUpperCase() : '';
   if (code.length !== 6 || [...code].some(c => !roomAlphabet.includes(c))) {
     throw new RoomError(400, 'Ingresa el código de seis caracteres.');
   }
@@ -85,41 +88,52 @@ async function createRoom(db, input) {
   throw new RoomError(503, 'No se pudo crear la sala. Inténtalo de nuevo.');
 }
 
-async function loadRoom(db, code) {
+async function loadRoom(db, code, since = null) {
   const row = await db.prepare(
-    'SELECT code, host_hash, guest_hash, version, state FROM salas WHERE code = ? AND expires_at > ?'
-  ).bind(code, Date.now()).first();
+    'SELECT code, host_hash, guest_hash, version, CASE WHEN version = ? THEN NULL ELSE state END AS state ' +
+    'FROM salas WHERE code = ? AND expires_at > ?'
+  ).bind(since, code, Date.now()).first();
   if (!row) throw new RoomError(404, 'La sala no existe o ya caducó.');
-  return {...row, state: JSON.parse(row.state)};
+  if (row.state === null) return row;
+  const state = JSON.parse(row.state);
+  if (!validRoomInfo(state)) throw new RoomError(409, updateMessage);
+  return {...row, state};
 }
 
-async function listRooms(db, input) {
+function validRoomInfo(info) {
+  return gameIds.includes(info?.game) && roomStakes.has(info?.stake);
+}
+
+async function listRooms(db, input, catalog) {
   const filter = gameIds.includes(input.game) ? input.game : '';
   const code = typeof input.query === 'string' ? input.query.trim().toUpperCase().slice(0,6) : '';
   const result = await db.prepare(`
     SELECT code, json_extract(state, '$.game') AS game, json_extract(state, '$.stake') AS stake
       FROM salas
-     WHERE guest_hash IS NULL AND expires_at > ? AND json_extract(state,'$.listed') = 1
+     WHERE guest_hash IS NULL AND expires_at > ? AND json_valid(state)
+       AND json_extract(state,'$.listed') = 1
        AND json_extract(state,'$.phase') = 'waiting'
        AND (? = '' OR json_extract(state,'$.game') = ?)
        AND instr(code, ?) > 0
      ORDER BY expires_at DESC LIMIT 50
   `).bind(Date.now(),filter,filter,code).all();
-  return {rooms:result.results};
+  return {rooms:result.results.filter(r=>validRoomInfo(r) && catalog.includes(r.game))};
 }
 
-async function handleRoomAction(db, input) {
+async function handleRoomAction(db, input, catalog, notify) {
   const {action, token, version} = input;
   if (!roomActions.has(action)) throw new RoomError(400, 'La acción no es válida.');
-  if (action === 'list') return listRooms(db, input);
+  if (action === 'list') return listRooms(db, input, catalog);
   if (action !== 'preview') validateRoomToken(token);
   if (action === 'create') return createRoom(db, input);
 
   const code = parseRoomCode(input.code);
-  const room = await loadRoom(db, code);
+  const since = action === 'state' && Number.isSafeInteger(input.since) ? input.since : null;
+  const room = await loadRoom(db, code, since);
   const {state} = room;
   if (action === 'preview') {
-    const available = state.phase === 'waiting';
+    const available = state.phase === 'waiting' && room.guest_hash === null;
+    if (available && !catalog.includes(state.game)) throw new RoomError(409, updateMessage);
     return {code, game: state.game, stake: available ? state.stake : null, available};
   }
 
@@ -137,7 +151,8 @@ async function handleRoomAction(db, input) {
     state.phase = 'ready';
   } else {
     if (me === -1) throw new RoomError(403, 'La sesión no es válida.');
-    if (action === 'state') return roomView(room, me);
+    // Aunque la versión no cambió, comprobamos que la sesión pertenece a la sala.
+    if (action === 'state') return room.version === since ? {unchanged:true,version:since} : roomView(room, me);
     if (!Number.isSafeInteger(version)) throw new RoomError(400, 'Falta una versión válida de la partida.');
     if (version !== room.version) throw new RoomError(409, 'La partida cambió. Actualiza la sala.');
     applyMove(state, me, action, input.first, input);
@@ -156,6 +171,8 @@ async function handleRoomAction(db, input) {
     throw new RoomError(409, 'La partida cambió. Actualiza la sala.');
   }
   room.version++;
+  // Solo se publica el estado confirmado por la escritura con control de versión.
+  if (notify) notify(room);
   return roomView(room, me);
 }
 
@@ -170,7 +187,7 @@ function roomResponse(body, status = 200) {
   });
 }
 
-export async function roomApi(request, env) {
+export async function roomApi(request, env, notify) {
   try {
     if (request.method !== 'POST') throw new RoomError(405, 'Usa POST para acceder a la sala.');
     if (Number(request.headers.get('Content-Length')) > 4096) throw new RoomError(400, 'Solicitud demasiado grande.');
@@ -185,7 +202,11 @@ export async function roomApi(request, env) {
     if (!input || typeof input !== 'object' || Array.isArray(input)) {
       throw new RoomError(400, 'La solicitud no es válida.');
     }
-    return roomResponse(await handleRoomAction(env.DB, input));
+    // Los navegadores actuales declaran su catálogo al buscar salas. Una pestaña
+    // antigua no puede mostrar juegos nuevos. No se bloquean las partidas en curso.
+    const catalog = Array.isArray(input.catalog) ? input.catalog :
+      request.headers.has('Origin') ? firstCatalog : gameIds;
+    return roomResponse(await handleRoomAction(env.DB, input, catalog, notify));
   } catch (error) {
     if (error instanceof RoomError || [400,409].includes(error.status)) return roomResponse({error: error.message}, error.status);
     return roomResponse({error: 'No se pudo acceder a la sala. Inténtalo de nuevo.'}, 500);

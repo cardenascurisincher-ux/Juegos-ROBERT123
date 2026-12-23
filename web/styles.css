@@ -96,6 +96,8 @@ legend{font-size:.9375rem;font-weight:700;margin-bottom:6px}
 .arenaTop{justify-content:space-between;gap:12px;font-size:.92rem;color:#c1b5d4;margin:0 5px 15px}
 .arenaTop>span{gap:7px}
 .room-code b{letter-spacing:.09em;color:#f8efff}
+#liveStatus{flex:none;width:8px;height:8px;border-radius:50%;background:#ccb9ee}
+#liveStatus[data-live=true]{background:#64e7c3;box-shadow:0 0 0 3px #64e7c31a}
 .panel{border-radius:26px;padding:30px clamp(20px,3vw,40px);background:radial-gradient(ellipse at 50% 0%,#42255d80,transparent 60%),#1f192f;border:1px solid #49395e;text-align:center;box-shadow:0 14px 40px #0002;overflow-wrap:anywhere}
 .panel h1{font-size:clamp(1.9rem,3vw,2.6rem);margin:0 0 11px}
 .panel>p{color:#c6bcd6;margin:0 auto 22px}

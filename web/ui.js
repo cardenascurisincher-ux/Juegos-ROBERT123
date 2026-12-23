@@ -56,5 +56,5 @@ export const games={
  rps:['Piedra, papel o tijera','Piedra, papel o tijera','Elijan en secreto. Revelen sus jugadas juntos. Gana quien venza en tres manos.','piedra papel tijeras yan ken po cachipun'],
  quiz:['Duelo de conocimientos','Conocimientos','¿Quién sabe más? Respondan cinco preguntas cada uno. Cada acierto vale un punto.','trivia quiz cultura general preguntas saber'],
 };
-export const gameName=g=>games[g][0];
+export const gameName=g=>games[g]?.[0]??'Juego no disponible';
 export const cardsArt=`<div class="deckArt" aria-hidden="true"><i>${icon('flame',74)}</i><i>${icon('heart',80)}</i><i>✦</i></div>`;

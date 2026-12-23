@@ -2,6 +2,8 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {database} from '../local-db.mjs';
 import {gameIds} from '../shared.js';
+import {registerHooks} from 'node:module';
+import {catalog} from '../web/rooms.js';
 import '../build.mjs';
 const {default:worker}=await import('../dist/server/index.js');
 const url='https://example.test';
@@ -15,17 +17,28 @@ test('el Worker entrega todos los módulos, el anuncio de inicio, ads.txt y la p
   assert.equal(html.match(/id="entryAd"/g).length,1);
   assert.match(html,/href="\/privacidad"/);
   assert.match(index.headers.get('Content-Security-Policy'),/script-src [^;]+googlesyndication/);
+  assert.match(index.headers.get('Content-Security-Policy'),/connect-src 'self' wss:\/\/example\.test /);
+  assert.equal(index.headers.get('Cache-Control'),'no-store');
+  const version=html.match(/app\.js\?v=([a-f0-9]{16})"/)[1];
   const linked=[...html.matchAll(/(?:href|src)="(\/[^"]+)"/g)].map(m=>m[1]);
   const assets=new Set(linked);
   for(const path of assets){
     const response=await read(path);
     assert.equal(response.status,200,path);
-    if(!path.endsWith('.js'))continue;
+    const asset=new URL(path,url);
+    if(!/\.(css|js)$/.test(asset.pathname))continue;
+    assert.equal(asset.searchParams.get('v'),version,path);
+    assert.match(response.headers.get('Cache-Control'),/immutable/);
+    if(!asset.pathname.endsWith('.js'))continue;
     assert.match(response.headers.get('Content-Type'),/^text\/javascript/);
     for(const [,name] of (await response.text()).matchAll(/from ['"]([^'"]+)['"]/g)){
-      assets.add(new URL(name,url+path).pathname);
+      const child=new URL(name,asset);
+      assets.add(child.pathname+child.search);
     }
   }
+  assert.ok(assets.has('/rooms.js?v='+version));
+  assert.ok(assets.has('/duelos.js?v='+version));
+  assert.equal((await read('/app.js?v=anterior')).headers.get('Cache-Control'),'no-store');
   const ad=await (await read('/ads.txt')).text();
   assert.equal(ad.trim(),'google.com, pub-6700120737716653, DIRECT, f08c47fec0942fa0');
   assert.match(await (await read('/privacidad')).text(),/Google AdSense/);
@@ -60,12 +73,15 @@ function nextMove(s,dbState,n) {
   }
 }
 
-async function runRoom(game,env,clock) {
+async function runRoom(game,env,clock,live) {
   const credentials=[crypto.randomUUID(),crypto.randomUUID()];
   let s;
   const send=async(who,action,extra={},status=200)=>{
     const body={code:s?.code,version:s?.version,token:credentials[who],action,...extra};
-    const res=await worker.fetch(new Request(url+'/api/room',{method:'POST',body:JSON.stringify(body)}),env);
+    if (action==='preview'||action==='list')body.catalog=catalog;
+    const pending=[];
+    const res=await worker.fetch(new Request(url+'/api/room',{method:'POST',headers:{Origin:url},body:JSON.stringify(body)}),env,{waitUntil:p=>pending.push(p)});
+    await Promise.all(pending);
     const data=await res.json();
     assert.equal(res.status,status,game+' '+action+' '+(data.error||''));
     assert.equal(data.secret,undefined);
@@ -75,6 +91,12 @@ async function runRoom(game,env,clock) {
     if(game==='hangman' && data.phase!=='finished')assert.equal(data.duel?.words,undefined);
     if(game==='quiz')assert.equal(data.duel?.question?.key,undefined);
     if(game==='rps'&&data.duel?.pending)assert.equal(data.duel.choices,undefined);
+    if(live && !['state','preview','list','create'].includes(action) && status===200){
+      const pair=live.get(data.code);
+      assert.ok(pair,game+' '+action);
+      assert.deepEqual(pair[who],data);
+      assert.equal(pair[1-who].version,data.version);
+    }
     return data;
   };
   s=await send(0,'create',{game,name:'Sol',adult:true,stake:'libre',listed:true});
@@ -88,6 +110,7 @@ async function runRoom(game,env,clock) {
   while(s.phase==='playing'){
     assert.ok(count<300);
     const other=await send(1-s.me,'state');
+    if(live)assert.deepEqual(live.get(s.code)[other.me],other);
     const {me,fleet,...view}=s;
     const {me:me2,fleet:fleet2,...view2}=other;
     assert.notEqual(me,me2);
@@ -148,4 +171,105 @@ test('14 salas en paralelo, dos sesiones por sala, partida completa, revancha y 
   const env={DB:database()};
   await Promise.all(gameIds.map(id=>runRoom(id,env,t.mock.timers)));
   t.diagnostic('Dos credenciales independientes en cada una de las 14 salas, Worker compilado y SQLite local.');
+});
+
+// El entorno local aporta las interfaces del runtime de Cloudflare. El Worker,
+// la clase RoomFeed, las reglas y las vistas son las mismas de producción.
+const shim=registerHooks({resolve(name,context,next){
+  if(name==='cloudflare:workers')return {shortCircuit:true,url:'data:text/javascript,export class DurableObject{constructor(ctx){this.ctx=ctx}}'};
+  return next(name,context);
+}});
+const {RoomFeed,default:entry}=await import('../cloudflare.mjs');
+shim.deregister();
+
+function feedFixture(){
+  const feeds=new Map(),live=new Map(),handshakes=[];
+  const ROOM_FEED={
+    idFromName:key=>key,
+    get(id){
+      if(!feeds.has(id)){
+        const feed=new RoomFeed({
+          getWebSockets(seat){
+            return [{send(){throw Error('Cerrado')}},{
+              send(text){
+                const view=JSON.parse(text);
+                assert.equal(view.me,Number(seat));
+                if(!live.has(view.code))live.set(view.code,[]);
+                live.get(view.code)[seat]=view;
+              },
+              close(){}
+            }];
+          }
+        });
+        feeds.set(id,{
+          publish:pair=>feed.publish(pair),
+          fetch(resource,options){
+            handshakes.push([id,resource,options.headers]);
+            return new Response(null,{status:200});
+          }
+        });
+      }
+      return feeds.get(id);
+    }
+  };
+  return {env:{DB:database(),ROOM_FEED},live,handshakes,feeds};
+}
+
+test('las vistas en vivo de las 14 partidas coinciden con las vistas privadas de D1 tras cada jugada',async t=>{
+  t.mock.timers.enable({apis:['Date'],now:Date.now()});
+  assert.equal(entry,worker);
+  const {env,live,feeds}=feedFixture();
+  await Promise.all(gameIds.map(id=>runRoom(id,env,t.mock.timers,live)));
+  assert.equal(live.size,14);
+  assert.equal(feeds.size,14);
+  for(const pair of live.values()){
+    assert.equal(pair[0].phase,'closed');
+    assert.equal(pair[1].phase,'closed');
+  }
+});
+
+test('solo se abre el canal de la propia sala y del propio asiento, sin reenviar credenciales',async()=>{
+  const {env,handshakes}=feedFixture();
+  const post=async input=>(await worker.fetch(new Request(url+'/api/room',{method:'POST',body:JSON.stringify(input)}),env)).json();
+  const host=crypto.randomUUID(),guest=crypto.randomUUID();
+  const {code}=await post({action:'create',name:'A',game:'naval',stake:'libre',token:host,adult:true});
+  const connect=(token,origin=url,protocol='entredos.v1')=>worker.fetch(new Request(url+'/api/live',{
+    headers:{Upgrade:'websocket',Origin:origin,'Sec-WebSocket-Protocol':protocol+', room.'+code+'.'+token,'X-Player':'0'}
+  }),env);
+  assert.equal((await read('/api/live')).status,426);
+  assert.equal((await connect(host,'https://other.test')).status,403);
+  assert.equal((await connect(host,url,'distinto')).status,403);
+  assert.equal((await connect(guest)).status,403);
+  assert.equal(handshakes.length,0);
+  assert.equal((await connect(host)).status,200);
+  const joined=await post({action:'join',name:'B',code,adult:true,token:guest});
+  assert.equal((await connect(guest)).status,200);
+  assert.equal(handshakes[0][0],handshakes[1][0]);
+  assert.deepEqual(handshakes.map(([, ,headers])=>headers['X-Player']),['0','1']);
+  assert.ok([host,guest].every(key=>!JSON.stringify(handshakes).includes(key)));
+  await post({action:'leave',code,version:joined.version,token:host});
+  assert.equal((await connect(host)).status,403);
+});
+
+test('aunque falle el canal en vivo, la jugada se confirma una sola vez y se recupera por consulta',async t=>{
+  const env={DB:database(),ROOM_FEED:{idFromName:()=>{throw Error('Canal desconectado')}}};
+  t.mock.method(console,'warn',()=>{});
+  const pending=[];
+  const post=async input=>worker.fetch(new Request(url+'/api/room',{method:'POST',body:JSON.stringify(input)}),env,{waitUntil:p=>pending.push(p)});
+  const token=crypto.randomUUID();
+  const {code}=await (await post({action:'create',game:'tictac',name:'A',token,adult:true,stake:'libre'})).json();
+  const guest=crypto.randomUUID();
+  const {version}=await (await post({action:'join',name:'B',token:guest,code,adult:true})).json();
+  const started=await (await post({action:'start',first:0,code,version,token})).json();
+  const input={action:'play',code,token,index:3,version:started.version};
+  const res=await post(input);
+  assert.equal(res.status,200);
+  const moved=await res.json();
+  assert.equal((await post(input)).status,409);
+  const received=await (await post({action:'state',code,token:guest,since:started.version})).json();
+  assert.equal(received.version,moved.version);
+  assert.equal(received.duel.cells[3],0);
+  assert.equal(received.turn,1);
+  await Promise.all(pending);
+  assert.equal(pending.length,3);
 });

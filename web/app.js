@@ -1,4 +1,5 @@
 import {freshRound,applyMove} from '/shared.js';
+import {catalog,knownRoom,requireRoom,roomCode,isNewer,pollDelay,openFeed} from './rooms.js';
 import {cards,categories,shuffle} from './game.js';
 import {esc,icon,stakes,art,die,gameName,games,cardsArt} from './ui.js';
 import {puzzle,clearBoardChoice,selectWord,toggleFlag,historyStrip,finishText} from './boards.js';
@@ -12,6 +13,7 @@ for(const item of document.querySelectorAll('[data-icon]')) item.innerHTML=icon(
 const button=(act,label,cls='primary',extra='')=>`<button type="button" class="${cls}" data-act="${act}" ${extra}>${label}</button>`;
 let stake='beso', game='dice', room=null, token='', preview=null, busy=false;
 let wheelTimer, pickedStake=false;
+let feed=null, lastChange=0, listRequest=0, failedReads=0;
 let pollId, toastId, tick, time=30, readCount=0, pauseUntil=0, localSettings;
 const online=()=>Boolean(room?.code);
 const canAct=()=> !online() || room.turn===room.me;
@@ -47,7 +49,7 @@ function showEntryAd(){
  document.head.append(script);
 }
 function home(msg=''){
- clearTimeout(wheelTimer);clearTimeout(pollId);stopClock();readCount++;room=null;token='';preview=null;
+ clearTimeout(wheelTimer);stopSync();stopClock();room=null;token='';preview=null;
  $('network').hidden=true;history.replaceState(null,'','/');
  if(modal.open)modal.close();
  $('findGames').hidden=false;
@@ -104,21 +106,28 @@ function setup(mode){
  gameName(g)+(join?' · '+preview.code:''));
 }
 function joinBox(value=''){
- pop('Buscar salas',`<form data-form="preview"><label class="field">Unirme con código<input class="code-input" name="code" value="${esc(value)}" maxlength="7" required autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC234"></label><button class="primary full">Ver invitación</button></form>
+ preview=null;
+ pop('Buscar salas',`<form data-form="preview"><label class="field">Unirme con código<input class="code-input" name="code" value="${esc(value)}" maxlength="256" required autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="ABC234"></label><button class="primary full">Ver invitación</button></form>
  ${value?'':`<div class="roomHead"><h3>Salas públicas</h3>${button('refresh','Actualizar','ghost')}</div>
  <select id="roomFilter" aria-label="Filtrar salas por juego"><option value="">Todos los juegos</option>${Object.keys(games).map(k=>'<option value="'+k+'">'+gameName(k)+'</option>').join('')}</select>
  <div id="foundRooms" class="finder" aria-live="polite"></div>`}`);
  if(!value)listRooms();
 }
 async function listRooms(){
- const target=$('foundRooms');
- const filter=$('roomFilter').value;
+ const target=$('foundRooms'),select=$('roomFilter');
+ if(!target||!select)return;
+ const filter=select.value, seq=++listRequest;
+ const current=()=>seq===listRequest && target.isConnected && select.value===filter;
  target.textContent='Buscando salas…';
  try{
-  const {rooms}=await api({action:'list',game:filter});
-  if(!target.isConnected||filter!==$('roomFilter').value)return;
-  target.innerHTML=rooms.map(s=>button('preview',icon(s.game,24)+'<span><strong>'+gameName(s.game)+'</strong><small>'+stakes[s.stake][0]+' · '+esc(s.code)+'</small></span><b>Ver</b>','found','data-code="'+esc(s.code)+'"')).join('')||'<p class="fine">No hay salas públicas disponibles. Puedes crear una o usar un código privado.</p>';
- }catch{target.textContent='No se pudo consultar la lista. Pulsa Actualizar.'}
+  const {rooms}=await api({action:'list',game:filter,catalog});
+  if(!current())return;
+  if(!Array.isArray(rooms))throw Error('Lista no disponible');
+  const available=rooms.filter(knownRoom);
+  const results=available.map(s=>button('preview',icon(s.game,24)+'<span><strong>'+gameName(s.game)+'</strong><small>'+stakes[s.stake][0]+' · '+esc(s.code)+'</small></span><b>Ver</b>','found','data-code="'+esc(s.code)+'"')).join('');
+  const message=rooms.length?'Recarga la página para ver los juegos más recientes.':'No hay salas públicas disponibles. Puedes crear una o usar un código privado.';
+  target.innerHTML=results||'<p class="fine">'+message+'</p>';
+ }catch{if(current())target.textContent='No se pudo consultar la lista. Pulsa Actualizar.'}
 }
 function gameFinder(){
  pop('Buscar juegos',`<label class="field">Nombre o tipo de juego<input type="search" id="query" placeholder="Ajedrez, memoria, minas…" autocomplete="off"></label><div id="foundGames" class="finder" aria-live="polite"></div>`);
@@ -136,27 +145,34 @@ function remember(s,t){
 }
 async function api(data){
  let res,out;
+ const controller=new AbortController();
+ const timeout=setTimeout(()=>controller.abort(),data.action==='state'?5500:10000);
  try{
-  res=await fetch('/api/room',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),cache:'no-store',signal:AbortSignal.timeout(10000)});
+  res=await fetch('/api/room',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),cache:'no-store',signal:controller.signal});
   out=await res.json();
  }catch{throw Error('No hay conexión con la sala. Vuelve a intentarlo.')}
- if(!res.ok)throw Object.assign(Error(out.error||'Error al abrir la sala.'),{status:res.status});
+ finally{clearTimeout(timeout)}
+ if(!res.ok)throw Object.assign(Error(out?.error||'Error al abrir la sala.'),{status:res.status});
+ if(!out||typeof out!=='object')throw Error('La respuesta de la sala está incompleta. Vuelve a intentarlo.');
  return out;
 }
 async function inspect(value){
- const code=String(value).toUpperCase().replace(/[\s-]/g,'');
- if(!/^[A-HJ-NP-Z2-9]{6}$/.test(code))throw Error('Revisa el código de seis caracteres.');
+ preview=null;
+ const code=roomCode(value,location.origin);
  const saved=storage.get(code);
  if(saved){
   try{
    const s=await api({action:'state',code,token:saved});
    if(s.phase==='closed')throw Object.assign(Error('La sala se cerró.'),{status:404});
+   requireRoom(s,code);
    remember(s,saved);modal.close();receive(s);return;
   }catch(e){if(![403,404].includes(e.status))throw e;storage.del(code)}
  }
- preview=await api({action:'preview',code});
- if(!preview.available)throw Error('Esta sala ya está ocupada o se cerró. Pide una nueva invitación.');
+ const invitation=await api({action:'preview',code,catalog});
+ if(!invitation.available)throw Error('Esta sala ya está ocupada o se cerró. Pide una nueva invitación.');
+ requireRoom(invitation,code);
  if(!modal.open)return;
+ preview=invitation;
  setup('joinRoom');
 }
 function startLocal(opts){
@@ -168,29 +184,60 @@ function startLocal(opts){
 function localDeck(){
  return shuffle(cards.map((c,i)=>localSettings.packs.includes(c.category)?i:null).filter(i=>i!==null)).slice(0,localSettings.rounds)
 }
+function stopSync(){
+ clearTimeout(pollId);
+ readCount++;
+ feed?.close();
+ feed=null;
+}
+function connectionStatus(){
+ const dot=$('liveStatus');
+ if(!dot)return;
+ const label=feed?.active?'En vivo':'Sincronización por consultas';
+ dot.dataset.live=String(Boolean(feed?.active));
+ dot.setAttribute('aria-label',label);
+ dot.title=label;
+}
+function startFeed(){
+ if(!online()||document.hidden||feed)return;
+ feed=openFeed(room.code,token,s=>{
+  if(isNewer(room,s))receive(s);
+ },()=>{connectionStatus();queuePoll(0)});
+}
+function resumeSync(){
+ if(!online()||document.hidden)return;
+ stopSync();
+ startFeed();
+ queuePoll(0);
+}
 function queuePoll(ms){
  clearTimeout(pollId);
  if(!online()||document.hidden)return;
- const delay=room.phase==='playing'?(canAct()?3000:1200):1900;
+ const delay=pollDelay(room,feed?.active,Date.now()-lastChange);
  pollId=setTimeout(sync,ms??delay);
 }
 async function sync(){
  if(!online()||document.hidden)return;
- if(busy){queuePoll(600);return}
+ if(busy){queuePoll(180);return}
  const seq=++readCount;
  try{
-  const s=await api({action:'state',code:room.code,token});
+  const s=await api({action:'state',code:room.code,token,since:room.version});
   if(seq!==readCount)return;
+  failedReads=0;
   $('network').hidden=true;
-  if(s.version>room.version)receive(s);
+  if(isNewer(room,s))receive(s);
   else queuePoll();
  }catch(e){
   if(seq!==readCount)return;
   if([403,404].includes(e.status)){storage.del(room.code);home(e.message);return}
-  $('network').textContent='Reconectando con la sala…';$('network').hidden=false;queuePoll(3200);
+  $('network').textContent='Reconectando con la sala…';$('network').hidden=false;
+  queuePoll(Math.min(8000,700*2**Math.min(failedReads++,4)));
  }
 }
 function receive(s){
+ if(s.code)requireRoom(s);
+ lastChange=Date.now();
+ failedReads=0;
  $('entryAd').hidden=true;
  const old=room;
  readCount++;
@@ -208,15 +255,17 @@ function receive(s){
  if(rolled)pauseUntil=Date.now()+550;
  if(old?.phase!==s.phase){window.scrollTo({top:0,behavior:'instant'});if(modal.open&&$('inside').querySelector('[data-pause]'))modal.close()}
  render(rolled);
+ startFeed();
  queuePoll();
 }
 function render(rolled=false){
  clearTimeout(wheelTimer);
  stopClock();
  const s=room;
- const label=online()?`<span class="room-code">Sala <b>${s.code}</b></span>`:'<span>Un solo celular</span>';
+ const label=online()?`<span class="room-code"><i role="img" id="liveStatus"></i>Sala <b>${s.code}</b></span>`:'<span>Un solo celular</span>';
  stage.innerHTML=`<section class="arena ${s.phase} ${s.duel?'duel duel-'+s.game:''}"><div class="arenaTop">${label}<span>${icon(s.game,18)} ${gameName(s.game)} · Partida ${s.round}</span></div>
  <div class="panel" id="panel"></div></section>`;
+ if(online())connectionStatus();
  let html='';
  const host=!online()||s.me===0;
  const name0=esc(s.names[0]);
@@ -293,8 +342,10 @@ async function move(action,first,input={}){
  if(!room)return;
  if(action==='roll'&&Date.now()<pauseUntil)return;
  if(online()){
-  const s=await api({action,code:room.code,token,version:room.version,first,...input});
-  receive(s);
+  const sent=room;
+  const s=await api({action,code:sent.code,token,version:sent.version,first,...input});
+  // La confirmación por el canal en vivo puede llegar antes que la respuesta HTTP.
+  if(isNewer(room,s))receive(s);
  }else{
   if(action==='leave'){home();return}
   const s=structuredClone(room);
@@ -351,9 +402,11 @@ document.addEventListener('submit',event=>{
    startLocal({names:[name,other],rounds:Number(data.get('rounds')),packs});return;
   }
   const create=action==='create',code=preview?.code;
+  if(!create)requireRoom(preview);
   const id=create?crypto.randomUUID():storage.get(code)||crypto.randomUUID();
   if(!create)storage.put(code,id);
   const s=await api({action:create?'create':'join',name,token:id,adult:data.has('adult'),...(create?{game,stake,listed:data.has('listed')}:{code})});
+  requireRoom(s,create?null:code);
   remember(s,id);modal.close();receive(s);
  });
 });
@@ -431,11 +484,12 @@ document.addEventListener('click',event=>{
 modal.addEventListener('cancel',e=>{if(busy)e.preventDefault()});
 modal.addEventListener('close',()=>{if(!room&&!modal.open)history.replaceState(null,'','/')});
 document.addEventListener('visibilitychange',()=>{
- if(document.hidden){clearTimeout(pollId);if(tick)timer()}
- else if(online())queuePoll(0);
+ if(document.hidden){stopSync();if(tick)timer()}
+ else resumeSync();
 });
-window.addEventListener('online',()=>queuePoll(0));
-window.addEventListener('pageshow',e=>{if(e.persisted)queuePoll(0)});
+window.addEventListener('pagehide',stopSync);
+window.addEventListener('online',resumeSync);
+window.addEventListener('pageshow',e=>{if(e.persisted)resumeSync()});
 const codeParam=new URL(location.href).searchParams.get('sala');
 home();
 if(!codeParam)showEntryAd();
