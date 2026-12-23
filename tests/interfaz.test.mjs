@@ -120,9 +120,10 @@ test('AdSense se solicita una vez por pestaña HTTPS, nunca en invitaciones ni d
   }
 });
 
-test('ruleta muestra el veredicto al frenar, con el texto propio y el del rival',t=>{
+test('salas SÍ/NO de ocho casillas conservan la flecha y los mensajes hasta la revancha',t=>{
   t.mock.timers.enable({apis:['Date'],now:20000});
   const s=applyMove(freshRound('wheel'),0,'start',0);
+  delete s.duel.sectorCount;
   s.stake='brindis';s.names=['Sol','Mar'];
   s.secret=[2,3,4,5,6,7,0,1];
   for(const sector of [...s.secret]){
@@ -155,13 +156,57 @@ test('ruleta muestra el veredicto al frenar, con el texto propio y el del rival'
     applyMove(s,s.turn,'play',undefined,{choice:sector%2?'skip':'done'});
   }
   assert.doesNotMatch(duelBoard(s,false),/vaso lleno/i);
+  applyMove(s,0,'rematch');applyMove(s,1,'rematch');
+  assert.equal(s.duel.sectorCount,10);
+});
+
+test('la flecha y los rótulos coinciden en las diez casillas para las dos pantallas',t=>{
+  t.mock.timers.enable({apis:['Date'],now:20000});
+  const labels=['SÍ','NO','SÍ','NO','AMBOS','SÍ','NO','SÍ','NO','REPITE'];
+  for(const [i,label] of labels.entries()){
+    const s=applyMove(freshRound('wheel'),0,'start',0);
+    s.stake='brindis';s.names=['Sol','Mar'];
+    s.secret[0]=i;
+    applyMove(s,0,'play',undefined,{choice:'spin'});
+    const moving=duelBoard(s,true);
+    assert.equal(s.duel.task,label);
+    assert.ok(moving.includes('--angle:'+(-36*i)+'deg'));
+    assert.ok(moving.includes('--half:18deg'));
+    const marks=[...moving.matchAll(/<b[^>]*style="transform:rotate\((\d+)deg\)">([^<]+)/g)];
+    assert.deepEqual(marks.map(m=>m[2]),labels);
+    assert.equal(Number(marks[i][1]),36*i);
+    assert.doesNotMatch(moving,/data-choice|wheel-result/);
+    t.mock.timers.tick(5000);
+    const active=duelBoard(s,true),other=duelBoard(s,false);
+    assert.doesNotMatch(other,/data-choice/);
+    if(label==='REPITE'){
+      assert.match(active,/¡Intenta nuevamente!/);
+      assert.match(active,/data-choice="spin"[^>]*>Volver a girar/);
+      assert.doesNotMatch(active,/data-choice="(done|skip)"/);
+      assert.match(other,/Sol vuelve a girar/);
+      applyMove(s,0,'play',undefined,{choice:'spin'});
+      assert.match(duelBoard(s,true),/--from:-2484deg/);
+      assert.match(duelBoard(s,false),/Turno 1 de 8/);
+    }else if(label==='AMBOS'){
+      for(const html of [active,other])assert.match(html,/¡Toman los dos!/);
+      assert.match(active,/Lo hicimos/);
+      assert.match(active,/Pasar/);
+      s.stake='baile';
+      assert.match(duelBoard(s,false),/¡El reto es para los dos!/);
+      assert.doesNotMatch(duelBoard(s,true),/sorbo|vaso lleno/i);
+      applyMove(s,0,'play',undefined,{choice:'done'});
+      assert.match(duelBoard(s,true),/Un punto para cada uno/);
+    }else{
+      assert.match(active,label==='SÍ'?/¡Te toca tomar del vaso lleno!/:/Te salvaste del vaso lleno/);
+    }
+  }
 });
 
 test('la ruleta también respeta el reto que la pareja elige en lugar de Vaso lleno',t=>{
   t.mock.timers.enable({apis:['Date'],now:10000});
   const s=applyMove(freshRound('wheel'),0,'start',0);
   s.stake='baile';s.names=['Sol','Mar'];
-  s.secret[0]=4;
+  s.secret[0]=5;
   applyMove(s,0,'play',undefined,{choice:'spin'});
   t.mock.timers.tick(5000);
   const html=duelBoard(s,true);

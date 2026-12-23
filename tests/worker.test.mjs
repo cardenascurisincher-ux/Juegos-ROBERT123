@@ -51,7 +51,7 @@ function nextMove(s,dbState,n) {
     case 'tictac':return {index:[0,3,1,4,2][n]};
     case 'connect':return {index:n%2};
     case 'memory':return {index:dbState.secret[n%2?'lastIndexOf':'indexOf'](Math.floor(n/2))};
-    case 'wheel':return {choice:!d.task?'spin':d.task==='NO'?'skip':'done'};
+    case 'wheel':return {choice:!d.task||d.task==='REPITE'?'spin':d.task==='NO'?'skip':'done'};
     case 'questions':return {choice:turn?'skip':'done'};
     case 'naval':return {index:dbState.secret[1-turn].flat().find(i=>d.shots[turn][i]===null)};
     case 'hangman':return {letter:[...dbState.secret[turn]].find(l=>!d.tracks[turn].used.includes(l))};
@@ -129,7 +129,19 @@ async function runRoom(game,env,clock) {
   if(s.duel?.scores)assert.deepEqual(s.duel.scores,[0,0]);
   s=await send(0,'leave');
   assert.equal((await send(1,'state')).phase,'closed');
+  return final;
 }
+
+test('dos sesiones sincronizan dos reintentos y dos retos de AMBOS tras reconectar',async t=>{
+  t.mock.timers.enable({apis:['Date'],now:Date.now()});
+  const draws=[9,4,0,1,2,3,5,6,9,4];
+  const random=crypto.getRandomValues.bind(crypto);
+  t.mock.method(crypto,'getRandomValues',bytes=>bytes.length===1&&draws.length?bytes.fill(draws.shift()):random(bytes));
+  const final=await runRoom('wheel',{DB:database()},t.mock.timers);
+  assert.equal(final.duel.count,8);
+  assert.deepEqual(final.duel.scores,[2,5]);
+  assert.equal(final.winner,1);
+});
 
 test('14 salas en paralelo, dos sesiones por sala, partida completa, revancha y cierre',async t=>{
   t.mock.timers.enable({apis:['Date'],now:Date.now()});

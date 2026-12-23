@@ -1,5 +1,5 @@
 import {chessLegal} from '/ajedrez.js';
-import {alphabet} from '/duelos.js';
+import {alphabet,wheelLayout} from '/duelos.js';
 import {wheelLabels} from '/barajas.js';
 import {esc,icon,games,stakes,art} from './ui.js';
 import {pieceArt,faceArt,faceNames,wheelArt,chanceWheel} from './illustrations.js';
@@ -10,7 +10,7 @@ const rules = {
  tictac:'Cada persona usa un símbolo. Elige una casilla libre y completa una fila, una columna o una diagonal de tres. Si se llena sin línea, empatan.',
  connect:'Toca una columna para dejar caer tu ficha. Gana quien conecte cuatro fichas de su color en horizontal, vertical o diagonal.',
  memory:'Voltea dos cartas distintas. Si coinciden, ganas un punto y vuelves a jugar. Si fallas, las cartas se ocultan y cambia el turno. Al formar los ocho pares, gana quien tenga más.',
- wheel:'La ruleta gira cinco segundos. Los cuatro sectores SÍ y los cuatro NO tienen el mismo tamaño. Con SÍ, te toca el reto elegido y puedes hacerlo o pasar. Con NO, te salvas. Si eligen Vaso lleno, basta con un sorbo de agua o jugo. Cada reto cumplido suma un punto. Tras ocho giros gana quien tenga más puntos.',
+ wheel:'Cada giro dura cinco segundos. Hay cuatro casillas SÍ, cuatro NO, una AMBOS y una REPITE. Con SÍ te toca el reto y con NO te salvas. Con AMBOS lo hacen juntos y quien giró confirma por los dos. Con Vaso lleno basta un sorbo de agua o jugo por persona. Pueden pasar. Cada participante que cumple suma un punto. Con REPITE vuelves a girar sin gastar turno ni sumar puntos. Tras ocho turnos gana quien tenga más puntos.',
  questions:'Lean por turnos diez preguntas. Pueden responder hablando entre ustedes o pasar. Las respuestas no se escriben en la web. Al final comparten el reto si ambos quieren.',
  naval:'Cada flota se coloca al azar. Hay cuatro barcos de 4, 3, 3 y 2 casillas. Toca una coordenada del radar rival para disparar. Cambia el turno en cada disparo. Consulta tu propia flota desde la otra pestaña. Gana quien hunda los cuatro barcos.',
  hangman:'Cada persona tiene una palabra de la misma categoría y longitud. Elijan una letra por turno. Con seis errores termina tu intento. Cada posición revelada vale un punto. Si completas la palabra, sumas también los intentos que te quedan.',
@@ -68,7 +68,7 @@ export function duelResult(s) {
     naval:'La flota rival se hundió.',hangman:'Terminaron las dos palabras.',
     rps:'Tres manos ganadas.',quiz:'Terminaron las diez preguntas.'
   };
-  if (d.yesNo) return 'Completaron ocho giros. Cada reto cumplido sumó un punto.';
+  if (d.yesNo) return 'Completaron ocho turnos. Cada reto cumplido sumó un punto por persona.';
   if (s.game==='questions') return `Conversaron sobre ${d.scores[0]+d.scores[1]} de ${d.total} preguntas. Pueden compartir el reto final.`;
   return text[s.game]+(s.winner===null?' Si quieren, compartan el reto.':' '+nameOf(s,1-s.winner)+' puede hacer el reto o pasar.');
 }
@@ -121,41 +121,55 @@ function memoryView(s,active) {
   return score(s,d.scores)+(s.phase==='playing'?feedback(text):'')+`<div class="memory-board">${grid}</div>`;
 }
 
+function wheelFeedback(s) {
+  const {last,sectorCount}=s.duel;
+  if (!last) return sectorCount?'¿Te toca a ti, a los dos o te salvas?':'¿Te toca el reto o te salvas?';
+  if (last.both) return last.skipped?'Los dos pasaron.':'¡Un punto para cada uno!';
+  return nameOf(s,last.player)+(last.saved?' se salvó.':last.skipped?' pasó.':' cumplió el reto y sumó un punto.');
+}
+
+function wheelVerdict(s,active,who,description) {
+  const glass=s.stake==='brindis'||!s.stake;
+  switch (s.duel.task) {
+    case 'REPITE':
+      return ['repeat','¡REPITE!',active?'¡Intenta nuevamente!':who+' vuelve a girar.','Se mantienen el turno y los puntos.'];
+    case 'AMBOS':
+      return ['both','¡AMBOS!',glass?'¡Toman los dos!':'¡El reto es para los dos!',
+        glass?'Un sorbo de agua o jugo por persona. Si cumplen, suman un punto cada uno.':description+' Si cumplen, suman un punto cada uno.'];
+    case 'NO': {
+      const what=glass?'del vaso lleno':'del reto';
+      return ['saved','¡NO!',active?`¡Qué suerte! Te salvaste ${what}.`:`¡Qué suerte! ${who} se salvó ${what}.`];
+    }
+    case 'SÍ':
+      return ['challenge','¡SÍÍÍ!',glass?(active?'¡Te toca tomar':'¡A '+who+' le toca tomar')+' del vaso lleno!':
+        (active?'¡Te toca el reto!':'¡A '+who+' le toca el reto!'),glass?'Un sorbo de agua o jugo, a tu ritmo.':description];
+  }
+}
+
 function chanceView(s,active) {
   const d=s.duel;
   if (s.phase==='finished') return score(s,d.scores);
-  const stake=s.stake||'brindis', glass=stake==='brindis';
+  const stake=s.stake||'brindis';
   const [label,description]=stakes[stake];
   const remaining=Math.max(0,d.revealAt-Date.now());
   const head=score(s,d.scores)+steps(d)+
-    `<div class="wheel-stake">${art(stake)}<span>${label}</span><small>Giro ${d.count+1} de ${d.total}</small></div>`+
-    chanceWheel(d.sector,d.last?.sector,remaining);
+    `<div class="wheel-stake">${art(stake)}<span>${label}</span><small>Turno ${d.count+1} de ${d.total}</small></div>`+
+    chanceWheel(d.sector,d.fromSector??d.last?.sector,remaining,wheelLayout(d));
+  const who=nameOf(s,s.turn);
   if (!d.task) {
-    const last=d.last;
-    const text=last?nameOf(s,last.player)+(last.saved?' se salvó.':last.skipped?' pasó.':' cumplió el reto y sumó un punto.'):'¿Te toca el reto o te salvas?';
-    return head+feedback(text)+choose('spin',active?'Girar la ruleta':'Esperando a '+nameOf(s,s.turn)+'…',active,'primary full');
+    return head+feedback(wheelFeedback(s))+choose('spin',active?'Girar la ruleta':'Esperando a '+who+'…',active,'primary full');
   }
   if (remaining>0) {
-    return head+`<div class="wheel-wait" role="status">¿SÍ o NO? <span>La ruleta está girando…</span></div>`;
+    return head+'<div class="wheel-wait" role="status">¿Qué saldrá? <span>La ruleta está girando…</span></div>';
   }
-  const who=nameOf(s,s.turn);
-  const saved=d.task==='NO';
-  let message;
-  if (saved) {
-    const what=glass?'del vaso lleno':'del reto';
-    message=active?`¡Qué suerte! Te salvaste ${what}.`:`¡Qué suerte! ${who} se salvó ${what}.`;
-  } else if (glass) {
-    message=(active?'¡Te toca tomar':'¡A '+who+' le toca tomar')+' del vaso lleno!';
-  } else {
-    message=active?'¡Te toca el reto!':'¡A '+who+' le toca el reto!';
-  }
-  const detail=glass?'Un sorbo de agua o jugo, a tu ritmo.':description;
-  const verdict=`<section class="wheel-result ${saved?'saved':'challenge'}" role="status">
-    <strong>${saved?'¡NO!':'¡SÍÍÍ!'}</strong><h2>${message}</h2>${saved?'':'<p>'+detail+'</p>'}</section>`;
+  const [kind,title,message,detail]=wheelVerdict(s,active,who,description);
+  const verdict=`<section class="wheel-result ${kind}" role="status">
+    <strong>${title}</strong><h2>${message}</h2>${detail?'<p>'+detail+'</p>':''}</section>`;
   if (!active) return head+verdict+hint('Esperando a '+who+'…');
+  if (d.task==='REPITE') return head+verdict+choose('spin','Volver a girar',true,'primary full');
   const advance=d.count+1===d.total?'Ver resultado':'Siguiente turno';
-  return head+verdict+(saved?choose('skip',advance,true,'primary full'):
-    `<div class="cardActions">${choose('skip','Pasar',true,'outline')}${choose('done','Reto cumplido',true)}</div>`);
+  return head+verdict+(d.task==='NO'?choose('skip',advance,true,'primary full'):
+    `<div class="cardActions">${choose('skip','Pasar',true,'outline')}${choose('done',d.task==='AMBOS'?'Lo hicimos':'Reto cumplido',true)}</div>`);
 }
 
 function promptView(s,active) {

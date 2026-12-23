@@ -117,7 +117,7 @@ export function applyMove(state, me, action, first, input={}) {
       }
       if (state.phase !== 'playing') throw new RoomError(409, 'La partida no está en curso.');
       if (me !== state.turn) throw new RoomError(409, 'Es el turno de la otra persona.');
-      if (action === 'play') playDuel(state, me, input);
+      if (action === 'play') playDuel(state, me, input, drawIndex);
       else if (state.game === 'dice') rollDie(state, me);
       else if (state.game === 'mines') playMines(state, me, action, input, drawIndex);
       else if (state.game === 'cross') playCross(state, me, action, input);

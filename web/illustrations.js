@@ -42,14 +42,29 @@ export function faceArt(i) {
   return `<svg class="face" viewBox="0 0 48 48" aria-hidden="true" fill="${['#ff8ba8','#ffd17b','#68d9ff','#ff9ee6','#6bf4ce','#ffb74c','#ffe499','#c4b4ff'][i]}">${faces[i]}</svg>`;
 }
 
-export function chanceWheel(sector=null,previous=null,remaining=0) {
-  const turn=360/wheelSectors.length;
+const sectorColors={'SÍ':'#c42d64',NO:'#5941b3',AMBOS:'#00796e',REPITE:'#b65010'};
+const sectorMarks={
+  AMBOS:'<circle cx="8" cy="8" r="3.5"/><path d="M1 20v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2M15 5a3.5 3.5 0 0 1 0 7m2 1a6 6 0 0 1 5 6v1"/>',
+  REPITE:'<path d="M20 11a8 8 0 1 0-1.5 6M20 4v7h-7"/>'
+};
+
+export function chanceWheel(sector=null,previous=null,remaining=0,sectors=wheelSectors) {
+  const turn=360/sectors.length;
   const angle=-turn*(sector??0);
   const from=-turn*(previous??0)-6*360;
   const offset=Math.max(0,wheelSpinMs-remaining);
   const rolling=remaining>0;
-  const style=`--angle:${angle}deg;--from:${from}deg;--time:${wheelSpinMs}ms;--delay:-${offset}ms`;
-  const labels=wheelSectors.map((label,i)=>`<b style="transform:rotate(${i*turn}deg)">${label}</b>`).join('');
+  // El color, el rótulo y la parada bajo la flecha usan la misma geometría.
+  const slices=sectors.map((label,i)=>{
+    const end=(i+1)*turn;
+    return `${sectorColors[label]} ${i*turn}deg ${end-1}deg,#ffe9bc ${end-1}deg ${end}deg`;
+  }).join(',');
+  const style=`--angle:${angle}deg;--from:${from}deg;--time:${wheelSpinMs}ms;--delay:-${offset}ms;--half:${turn/2}deg;--slices:${slices}`;
+  const labels=sectors.map((label,i)=>{
+    const mark=sectorMarks[label];
+    const svg=mark?`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">${mark}</svg>`:'';
+    return `<b${mark?' class="special"':''} style="transform:rotate(${i*turn}deg)">${label}${svg}</b>`;
+  }).join('');
   return `<div class="spinner chance${rolling?' rolling':''}" aria-hidden="true" style="${style}"><div class="wheel">${labels}</div><i>✦</i></div>`;
 }
 

@@ -24,7 +24,7 @@ Para probar la conexión, crea una sala en una ventana y entra con el código de
 - **Tres en raya**. Completa una línea de tres símbolos.
 - **Conecta cuatro**. Elige la columna para soltar tu ficha y alinea cuatro.
 - **Memoria en pareja**. Descubre ocho pares. Cada pareja otorga un punto y conserva el turno.
-- **Ruleta de retos**. Ocho giros de cinco segundos, con cuatro sectores SÍ y cuatro NO. Con SÍ toca el reto elegido y se puede pasar. Con NO te salvas y continúa la otra persona. Cada reto completado suma un punto.
+- **Ruleta de retos**. Ocho turnos con giros de cinco segundos. Las diez casillas tienen el mismo tamaño. Cuatro dicen SÍ (reto individual), cuatro NO (te salvas), una AMBOS (reto compartido) y una REPITE (vuelves a girar sin gastar el turno ni sumar puntos). Se puede pasar. Cada persona que cumple el reto suma un punto. Con AMBOS, quien giró confirma el cumplimiento de los dos o pasa por los dos.
 - **Preguntas para parejas**. Diez preguntas para conversar. La aplicación solo registra si se respondió o se pasó.
 - **Batalla naval**. Cada jugador recibe cuatro barcos distribuidos al azar en 8 × 8. Disparen por turnos hasta hundir la flota rival.
 - **Ahorcado**. Una palabra por jugador, de la misma longitud y categoría. Cada letra revelada puntúa. Resolver la palabra añade los intentos restantes de seis.

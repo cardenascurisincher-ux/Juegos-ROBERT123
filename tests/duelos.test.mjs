@@ -181,19 +181,20 @@ test('duelo de conocimientos da cinco oportunidades a cada persona',()=>{
   assert.equal(s.winner,0);
 });
 
-test('ruleta de 5 s, cuatro SÍ y cuatro NO, sin adelantar, falsificar ni duplicar jugadas',t=>{
+test('ruleta de 5 s y diez casillas sin adelantar, falsificar ni duplicar jugadas',t=>{
   t.mock.timers.enable({apis:['Date'],now:10000});
   assert.equal(wheelSpinMs,5000);
-  assert.deepEqual(wheelSectors,['SÍ','NO','SÍ','NO','SÍ','NO','SÍ','NO']);
+  assert.deepEqual(wheelSectors,['SÍ','NO','SÍ','NO','AMBOS','SÍ','NO','SÍ','NO','REPITE']);
   const s=begin('wheel');
   assert.equal(s.secret.length,8);
-  s.secret=[0,1,2,3,4,5,6,7];
+  s.secret=[0,1,2,3,5,6,7,8];
   for(let i=0;i<8;i++){
+    const sector=s.secret[0];
     assert.equal(s.turn,i%2);
     assert.throws(()=>play(s,{choice:'skip'}),{status:409});
     play(s,{choice:'spin',sector:7-i,task:'SÍ',revealAt:0});
-    assert.equal(s.duel.sector,i);
-    assert.equal(s.duel.task,wheelSectors[i]);
+    assert.equal(s.duel.sector,sector);
+    assert.equal(s.duel.task,wheelSectors[sector]);
     assert.equal(s.duel.revealAt,Date.now()+5000);
     t.mock.timers.tick(4999);
     const previous=structuredClone(s);
@@ -217,7 +218,7 @@ test('ruleta de 5 s, cuatro SÍ y cuatro NO, sin adelantar, falsificar ni duplic
 
 test('todos los giros son independientes y es posible salvarse dos veces seguidas',t=>{
   t.mock.timers.enable({apis:['Date'],now:10000});
-  t.mock.method(crypto,'getRandomValues',bytes=>bytes.fill(5));
+  t.mock.method(crypto,'getRandomValues',bytes=>bytes.fill(6));
   const s=begin('wheel');
   for(let n=0;n<8;n++){
     play(s,{choice:'spin'});
@@ -228,4 +229,63 @@ test('todos los giros son independientes y es posible salvarse dos veces seguida
   assert.equal(s.phase,'finished');
   assert.equal(s.winner,null);
   assert.deepEqual(s.duel.scores,[0,0]);
+});
+
+test('AMBOS da un punto a cada uno al cumplir y ninguno al pasar, sin duplicar el turno',t=>{
+  t.mock.timers.enable({apis:['Date'],now:10000});
+  const s=begin('wheel');
+  s.secret.fill(wheelSectors.indexOf('AMBOS'));
+  for(let i=0;i<8;i++){
+    play(s,{choice:'spin'});
+    assert.equal(s.duel.task,'AMBOS');
+    assert.equal(s.turn,i%2);
+    assert.throws(()=>play(s,{choice:'done'}),{status:409});
+    t.mock.timers.tick(wheelSpinMs);
+    assert.throws(()=>applyMove(s,1-s.turn,'play',undefined,{choice:'done'}),{status:409});
+    play(s,{choice:i===0?'skip':'done'});
+    assert.deepEqual(s.duel.scores,[i,i]);
+    assert.equal(s.duel.last.both,true);
+    assert.equal(s.duel.count,i+1);
+    assert.throws(()=>play(s,{choice:'done'}),{status:409});
+  }
+  assert.equal(s.phase,'finished');
+  assert.equal(s.winner,null);
+});
+
+test('REPITE permite reintentos consecutivos, incluso en el turno final, sin gastar turnos ni puntos',t=>{
+  t.mock.timers.enable({apis:['Date'],now:10000});
+  const s=begin('wheel');
+  const again=wheelSectors.indexOf('REPITE');
+  s.secret=[0,1,1,1,1,1,1,again];
+  for(let i=0;i<7;i++){
+    play(s,{choice:'spin'});
+    t.mock.timers.tick(wheelSpinMs);
+    play(s,{choice:i?'skip':'done'});
+  }
+  const next=[again,0];
+  t.mock.method(crypto,'getRandomValues',bytes=>bytes.fill(next.shift()));
+  for(let i=0;i<2;i++){
+    play(s,{choice:'spin'});
+    assert.equal(s.duel.task,'REPITE');
+    assert.equal(s.phase,'playing');
+    assert.equal(s.turn,1);
+    assert.equal(s.duel.count,7);
+    assert.deepEqual(s.duel.scores,[1,0]);
+    t.mock.timers.tick(wheelSpinMs-1);
+    assert.throws(()=>play(s,{choice:'spin'}),{status:409});
+    t.mock.timers.tick(1);
+    const before=structuredClone(s);
+    assert.throws(()=>applyMove(s,0,'play',undefined,{choice:'spin'}),{status:409});
+    for(const choice of ['done','skip'])assert.throws(()=>play(s,{choice}),{status:409});
+    assert.deepEqual(s,before);
+  }
+  play(s,{choice:'spin',sector:again});
+  assert.equal(s.duel.fromSector,again);
+  assert.equal(s.duel.task,'SÍ');
+  assert.equal(s.duel.revealAt,Date.now()+wheelSpinMs);
+  t.mock.timers.tick(wheelSpinMs);
+  play(s,{choice:'done'});
+  assert.equal(s.phase,'finished');
+  assert.equal(s.duel.count,8);
+  assert.deepEqual(s.duel.scores,[1,1]);
 });
