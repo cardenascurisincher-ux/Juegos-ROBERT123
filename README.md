@@ -33,6 +33,12 @@ Para probar la conexión, crea una sala en una ventana y entra con el código de
 
 Usa **Buscar juegos**, elige el juego y acuerda un reto antes de empezar. Puedes invitar por WhatsApp, enlace o código. Las salas son privadas por defecto. Si marcas una sala como pública, otras personas podrán encontrar su juego, reto y código en **Buscar salas** hasta que se ocupe el segundo lugar. Las salas vencen tras dos horas sin jugadas. Al terminar pueden pedir una revancha. Ambos pueden pasar o detener la partida.
 
+### Conexión entre dos celulares
+
+En **Buscar salas** puedes pegar el código, con o sin guiones y espacios, o el enlace de invitación del mismo sitio. Si tienes una pestaña con el catálogo antiguo, recarga antes de abrir una partida nueva. El código también sirve para recuperar la sesión desde la misma pestaña.
+
+El punto verde al lado del código indica que el canal en vivo está abierto. Si se corta la conexión, la página consulta la versión de la sala, intenta reconectar y recupera los cambios sin repetir jugadas. En segundo plano se pausa la sincronización. Al volver a la pestaña se comprueba el estado actual.
+
 ## Subir el proyecto a Git
 
 Si ya tienes el repositorio clonado, copia el contenido de esta carpeta a su raíz, incluido `.gitignore`. Revisa los cambios antes de confirmar. Conserva la carpeta `.git` de tu repositorio.
@@ -53,11 +59,11 @@ git push -u origin main
 - `npm test` ejecuta las pruebas de reglas, turnos, azar y acceso a las salas.
 - `npm run build` genera `dist/server/index.js` con la interfaz y la API. El directorio `dist` se regenera al iniciar.
 - **Servidor Node.js**. Utiliza una instancia con Node.js 24 y `npm start`. Configura `HOST=0.0.0.0`, el `PORT` asignado por el proveedor y `PUBLIC_ORIGIN` con el origen HTTPS real, por ejemplo `https://juego.ejemplo.com`. Esta opción usa memoria y pierde las salas al reiniciar.
-- **Worker con D1**. Ejecuta la migración `drizzle/0000_salas.sql` una vez sobre una base nueva y vincúlala con el nombre `DB`. Publica `dist/server/index.js` como módulo Worker. En este modo, las salas se guardan en D1.
+- **Worker con D1**. Ejecuta la migración `drizzle/0000_salas.sql` una vez sobre una base nueva y vincúlala con el nombre `DB`. Publica con la configuración de `wrangler.toml` y su entrada `cloudflare.mjs`. El Worker usa el módulo compilado y el canal `ROOM_FEED`. El objeto `RoomFeed` envía las vistas de cada jugador por WebSocket después de que D1 confirme el cambio. El servidor Node local utiliza consultas HTTP y no necesita ese canal.
 
 GitHub Pages por sí solo no ejecuta la API de salas. El repositorio incluye el esquema SQL y los recursos del juego. Las partidas reales y las credenciales de alojamiento quedan fuera. Se conserva un único bloque manual de AdSense en el inicio por HTTPS, una vez por pestaña. El bloque se oculta al entrar en una partida. Las invitaciones directas omiten la carga del anuncio. Las pruebas simulan el script sin tráfico publicitario real.
 
-Antes de actualizar producción, ejecuta las pruebas con Node.js 24. Incluyen partidas contra el Worker compilado, dos sesiones por sala y SQLite en memoria. Conserva la vinculación de D1 existente. Esta ampliación no requiere migraciones.
+Antes de actualizar producción, ejecuta las pruebas con Node.js 24. Incluyen partidas contra el Worker compilado, dos sesiones por sala y SQLite en memoria. Conserva la vinculación de D1 existente y las tablas actuales. La declaración de `salas-v1` crea la clase `RoomFeed` en Cloudflare. No modifica el esquema de D1.
 
 ## Archivos principales
 
@@ -65,7 +71,7 @@ Antes de actualizar producción, ejecuta las pruebas con Node.js 24. Incluyen pa
 | --- | --- |
 | `web/` y `arte/` | Interfaz, tableros, ilustraciones, fuente DM Sans y su licencia |
 | `shared.js`, `cruz.js`, `minas.js`, `duelos.js`, `ajedrez.js` y `barajas.js` | Reglas de los juegos y turnos |
-| `api.mjs` y `worker.mjs` | API de salas y entrega de la web |
+| `api.mjs`, `worker.mjs` y `cloudflare.mjs` | API de salas, entrega de la web y canal en vivo |
 | `server.mjs` y `local-db.mjs` | Servidor local y adaptador SQLite |
 | `drizzle/` | Estructura de la base de datos |
 | `tests/` | Pruebas automatizadas |
