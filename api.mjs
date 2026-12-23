@@ -1,11 +1,11 @@
-import {RoomError, freshRound, applyMove} from './shared.js';
+import {RoomError, freshRound, applyMove, gameIds} from './shared.js';
 import {crossView} from './cruz.js';
 import {minesView} from './minas.js';
 
 const roomAlphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const roomTTL = 2 * 60 * 60 * 1000;
 const roomStakes = new Set(['brindis', 'prenda', 'beso', 'pose', 'masaje', 'secreto', 'baile', 'libre']);
-const roomActions = new Set(['create', 'list', 'preview', 'join', 'state', 'start', 'roll', 'reveal', 'complete', 'pass', 'rematch', 'leave', 'guess', 'skipWord', 'openCell', 'flag']);
+const roomActions = new Set(['create', 'list', 'preview', 'join', 'state', 'start', 'roll', 'reveal', 'complete', 'pass', 'rematch', 'leave', 'guess', 'skipWord', 'openCell', 'flag', 'play']);
 
 function generateRoomCode() {
   // The 32-character alphabet gives each symbol exactly eight byte values.
@@ -52,7 +52,8 @@ function roomPlayer(room, hash) {
 
 function roomView(room, me) {
   // Credentials live in separate database columns, never inside state.
-  const {deck, cross, mines, ...visible} = room.state;
+  const {deck, cross, mines, secret, ...visible} = room.state;
+  if (room.state.game === 'naval' && room.state.phase === 'playing') visible.fleet = secret[me];
   if (cross) visible.cross = crossView(room.state).cross;
   if (mines) visible.mines = minesView(room.state).mines;
   return {...visible, code: room.code, version: room.version, me};
@@ -87,7 +88,7 @@ async function loadRoom(db, code) {
 }
 
 async function listRooms(db, input) {
-  const filter = ['dice','cards','mines','cross'].includes(input.game) ? input.game : '';
+  const filter = gameIds.includes(input.game) ? input.game : '';
   const code = typeof input.query === 'string' ? input.query.trim().toUpperCase().slice(0,6) : '';
   const result = await db.prepare(`
     SELECT code, json_extract(state, '$.game') AS game, json_extract(state, '$.stake') AS stake

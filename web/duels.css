@@ -1,0 +1,172 @@
+/* Catálogo. Las cuatro primeras opciones conservan su posición. */
+.modes{grid-template-columns:repeat(4,minmax(0,1fr))}
+.mode-btn{min-width:0;line-height:1.06;min-height:52px;font-size:clamp(.7rem,1vw,.81rem);gap:4px}
+.mode-btn:nth-last-child(-n+2){grid-column:span 2;flex-direction:row;gap:7px}
+.mode-btn:not([aria-pressed=true]):hover{background:#ffffff0c}
+.mode .heroArt{height:clamp(152px,21vh,212px);margin:9px -8px}
+.duel-art{height:100%;width:100%;position:absolute;filter:drop-shadow(0 7px 9px #16062755);animation:float 5s ease-in-out infinite}
+.mode-inside p{margin-bottom:17px}
+.mode-inside h2{font-size:clamp(1.85rem,2.5vw,2.3rem)}
+.duo>div,.duo span,.arenaTop>span{min-width:0;overflow-wrap:anywhere}
+.duo strong{white-space:nowrap}
+.arenaTop>span+span{text-align:right;justify-content:flex-end}
+.arena.duel:not(.ready,.waiting){width:min(100%,560px)}
+.duel:is(.playing,.finished) .panel{padding:22px clamp(14px,2vw,26px)}
+.duel.playing h1{font-size:1.85rem}
+.duel .duo strong{font-size:1.1rem}
+.duel .duo{margin-block:14px}
+.duel-chess .duo strong{font-size:.91rem}
+.duel :is(.feedback,.smallTip){color:#dacee9;font-size:.94rem;margin:10px 0 14px}
+.duel .cardActions{gap:10px}
+.duel .cardActions button{min-height:48px}
+.duel :is(.handoff,.prompt){margin:15px auto;display:grid;justify-items:center;gap:12px;padding:24px 18px;border-radius:18px;border:1px solid #f9afd439;background:linear-gradient(145deg,#63335974,#54328e4d)}
+.duel :is(.handoff,.prompt) h2{font-size:clamp(1.25rem,5vw,1.65rem);font-weight:760;line-height:1.3;letter-spacing:-.02em}
+.handoff svg,.prompt strong{color:#ff9fbf}
+.prompt strong{text-transform:uppercase;font-size:.8rem;letter-spacing:.09em}
+.segments{display:flex;margin:15px auto;gap:4px}
+.segments i{height:5px;border-radius:100px;flex:1;background:#ffffff18}
+.segments .past{background:#b599f5}
+.segments .now{background:#ff6196}
+[aria-busy=true] [data-act=duel]{cursor:progress}
+[data-act=duel]:focus-visible{outline-offset:1px;z-index:2}
+
+/* Minas de cada jugador y marcador hasta la meta. */
+.mine-race{grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:3px;width:min(100%,468px)}
+.mine-race .tile{border-radius:6px;font-size:clamp(.8rem,3.5vw,1.08rem)}
+.mine-race .closed{box-shadow:inset 0 -2px #26193588,inset 0 1px #ffffff23}
+.mine-race .tile svg{max-width:90%;max-height:90%}
+.mine-race .captured{background:var(--player);color:#26132d}
+.mine-race .captured.recent{outline:2px solid white}
+.mine-race+.mine-bar{width:min(100%,468px)}
+.mine-race+.mine-bar button{padding:8px 12px;font-size:.88rem}
+.mine-race+.mine-bar span{font-size:.88rem}
+
+/* Partidas de estrategia. */
+.chess-wrap{position:relative}
+.chess-board,.ticks,.four,.memory-board,.ocean,.keys{display:grid;margin:0 auto;gap:6px}
+.chess-board{grid-template-columns:repeat(8,minmax(0,1fr));gap:0;border-radius:12px;overflow:hidden;border:4px solid #513967;max-width:464px}
+.sq,.disc,.memo,.sea{position:relative;aspect-ratio:1;min-width:0;line-height:1}
+.sq.light{background:#efdbcc;color:#713764}
+.sq.dark{background:#9969a7;color:#fff1dc}
+.sq .piece{width:86%;height:86%;filter:drop-shadow(0 2px 1px #3112344d)}
+.sq small{position:absolute;top:2px;left:2px;font-size:clamp(8px,1.8vw,11px);font-weight:850}
+.sq .file{top:auto;left:auto;right:2px;bottom:1px}
+.sq.moved{background:#f2c863;color:#5b2e3b}
+.sq.checked{background:#f0577a}
+.sq.chosen,.sq:focus-visible{box-shadow:inset 0 0 0 4px #f5317a;outline:none}
+.sq.legal:after{content:'';position:absolute;width:26%;height:26%;border-radius:50%;background:#60204899}
+.sq.legal:has(.piece):after{width:86%;height:86%;background:none;border:3px solid #fa1964}
+.promotion{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:10px;background:#130b27ed;border-radius:12px}
+.promotion>div{display:flex;gap:6px}
+.promotion button{padding:6px;background:#815a8a}
+.promotion .ghost{background:none}
+.promotion svg{width:clamp(36px,9vw,55px)}
+.ticks{grid-template-columns:repeat(3,minmax(0,1fr));max-width:335px;gap:8px}
+.ticks .disc{font:600 clamp(3rem,16vw,5.3rem)/.8 DM,sans-serif;color:var(--player);background:var(--tone,#ffffff09);border-radius:16px;border:1px solid #ffffff26}
+.ticks .disc.player0{padding-bottom:.1em}
+.four{grid-template-columns:repeat(7,minmax(0,1fr));max-width:444px;background:linear-gradient(135deg,#664ca4,#483375);padding:clamp(8px,2vw,14px);border-radius:16px;box-shadow:inset 0 2px #c8aaff66,0 5px #321e53}
+.four .disc{border-radius:50%;background:var(--player,#191428);box-shadow:inset 0 3px 6px #1d102a66}
+.four .disc:not(.empty):before{content:'';position:absolute;inset:11%;border:2px solid #ffffff52;border-radius:50%}
+.four .disc.player1:before{border-style:dashed}
+.four .disc.placed{animation:land .28s ease-out}
+.disc.win{outline:3px solid #ffdf82;outline-offset:-2px}
+.duel-connect .duo strong{font-size:1.55rem;line-height:1}
+@keyframes land{from{transform:translateY(-70%);opacity:.2}}
+
+/* Pares ocultos. Un fallo se muestra brevemente, incluso tras reconectar. */
+.memory-board{grid-template-columns:repeat(4,minmax(0,1fr));max-width:392px;gap:8px}
+.memo{background:linear-gradient(135deg,#8053a6,#483272);border-radius:14px;box-shadow:inset 0 0 0 2px #ffffff23,0 3px 0 #110e1c}
+.memo:empty:after,.memo.miss:after{content:'✦';font-size:1.85rem;color:#efcfff}
+.face{width:64%;height:64%}
+.memo.paired,.memo.reveal{background:var(--tone,#20172b);box-shadow:inset 0 0 0 2px var(--player,#fff1cd)}
+.memo.paired:before{content:'';position:absolute;top:8%;right:8%;border-radius:50%;background:var(--player);width:9%;aspect-ratio:1}
+.memo.reveal{animation:turn-card .2s}
+.memo.miss .face{position:absolute;background:#241934;border-radius:12px;width:100%;height:100%;padding:18%;z-index:1;animation:hide-face .95s both;pointer-events:none;visibility:hidden}
+@keyframes turn-card{from{transform:rotateY(76deg)}}
+@keyframes hide-face{0%,85%{visibility:visible;opacity:1}100%{visibility:hidden;opacity:0}}
+
+/* La flecha apunta al centro del sector que eligió el servidor. */
+.wheel-preview{position:absolute;height:96%;aspect-ratio:1}
+.spinner{position:relative;aspect-ratio:1;width:min(78%,244px);margin:14px auto 20px;container-type:inline-size}
+.wheel-preview .spinner{width:100%;margin:0}
+.spinner:after{content:'';position:absolute;top:-3%;left:43%;width:14%;height:14%;clip-path:polygon(0 0,100% 0,50% 100%);background:#ffe6a4;filter:drop-shadow(0 3px #31122b)}
+.wheel{position:absolute;inset:0;border-radius:50%;transform:rotate(var(--angle));border:7px solid #ffcc85;background:conic-gradient(from -22.5deg,#f0487f 45deg,#8852d5 45deg 90deg,#dd583b 90deg 135deg,#525dc5 135deg 180deg,#c5387c 180deg 225deg,#8752d4 225deg 270deg,#dd5245 270deg 315deg,#4b63be 315deg);box-shadow:0 6px 0 #b86c50,0 14px 27px #120d235e,inset 0 0 0 3px #ffecd555}
+.wheel b{position:absolute;inset:0;display:flex;justify-content:center;padding-top:6%;font-size:14cqw;color:#fff9f2;text-shadow:0 1px 4px #430a30;font-family:system-ui,sans-serif;line-height:1.2}
+.wheel i{position:absolute;inset:36%;border-radius:50%;display:grid;place-items:center;background:#ffdd92;color:#a3415b;font-size:16cqw;font-style:normal;box-shadow:0 4px 0 #852661}
+.wheel.whirl{animation:whirl 1.3s cubic-bezier(.08,.58,.1,1)}
+.after-spin{animation:task-show 1.35s}
+@keyframes whirl{from{transform:rotate(-1080deg)}}
+@keyframes task-show{0%,75%{opacity:.1}100%{opacity:1}}
+
+/* Batalla naval, palabras y preguntas. */
+.sea-tabs,.hands{display:flex;justify-content:center;gap:9px;margin:15px auto}
+.sea-tabs button{flex:1;min-height:40px;padding:7px}
+.sea-tabs [aria-pressed=true]{border-color:#b59aff;background:#8059b957}
+.ocean{grid-template-columns:18px repeat(8,minmax(0,1fr));max-width:398px;gap:4px}
+.ocean small{align-self:center;font-size:.8rem;color:#bfb1dc}
+.sea{border-radius:7px;background:#314180;color:#bfe8ff;font-size:clamp(1.35rem,5vw,2rem);box-shadow:inset 0 0 0 1px #97baff40}
+.sea.ship{background:#73e3e2}
+.sea.hit,.sea.sunk{background:#ea5880;color:white}
+.sea.sunk{background:#8d3455;color:#ffbfcc}
+.sea.water{background:#192750}
+.sea.latest{outline:2px solid #ffdc96;outline-offset:-2px}
+.hanger{height:115px}
+.mystery{font-family:monospace;font-size:clamp(1.2rem,5.5vw,2rem);font-weight:bold;letter-spacing:.07em;margin:10px auto 20px}
+.keys{grid-template-columns:repeat(9,minmax(0,1fr));gap:4px}
+.alpha{min-height:44px;border:1px solid #ffffff22;background:#513873;color:#fff;border-radius:8px}
+.alpha.no{color:#ff93a6;background:#482439;text-decoration:line-through}
+.alpha.yes{color:#89efcc;background:#254649}
+.hands>*{flex:1;flex-direction:column;padding:12px 2px;color:var(--player,#fff);font-weight:750}
+.hands span{display:block;font-size:clamp(1.85rem,7.5vw,2.85rem)}
+.answers{display:grid;gap:9px}
+.answers button{justify-content:start;text-align:left;min-height:52px;gap:14px;padding:10px 14px;font-size:1rem}
+.answers b{display:grid;place-items:center;background:#58397b;min-width:29px;height:29px;border-radius:9px}
+@media(hover:hover){
+ .duel :is(.outline,.alpha,.memo,.sea,.disc.empty):not(:disabled):hover{box-shadow:inset 0 0 0 2px #ffc0d8;filter:brightness(1.14)}
+}
+@media(max-width:1020px){
+ .mode-btn{font-size:.72rem}
+}
+@media(min-width:761px) and (max-width:880px){
+ .mode-btn{font-size:.68rem}
+ .mode-btn:nth-last-child(-n+2){gap:4px}
+}
+@media(max-width:760px){
+ .mode-btn{min-height:49px;font-size:clamp(.67rem,2.95vw,.86rem)}
+ .mode .heroArt{height:clamp(132px,40vw,178px)}
+ .mode-inside h2{font-size:1.8rem}
+ .duel.playing h1{font-size:1.5rem}
+ .duel:is(.playing,.finished) .panel{padding:16px 11px}
+ main:has(.duel.playing){padding-top:14px}
+ .duel .duo>div{font-size:.87rem}
+ .duel .duo strong{font-size:.98rem}
+ .duel-chess .duo strong{font-size:.8rem}
+ .duel .prompt{padding:20px 14px}
+ .mine-race{gap:2px}
+ .mine-race .tile{border-radius:4px}
+ .four,.memory-board{gap:5px}
+ .spinner{max-width:196px}
+ .alpha{min-height:39px}
+ .duel .cardActions .outline{padding:9px}
+}
+@media(max-width:375px){
+ .mode-btn{font-size:.66rem}
+ .mode-btn:nth-last-child(-n+2){gap:3px}
+ .mode-btn:nth-last-child(-n+2) svg{width:15px}
+ .mine-race+.mine-bar button{font-size:.79rem;gap:4px;padding:6px}
+ .duo{gap:6px}
+ .duo>div{padding-inline:6px}
+ .ocean{gap:3px}
+ .hands button{font-size:.85rem}
+ .sq small{font-size:7px}
+ .keys{gap:3px}
+}
+@media(prefers-reduced-motion:reduce){
+ .memo.miss .face{animation:hide-face 1s steps(1) both!important}
+}
+@media(max-width:520px){
+ main:has(.mine-race){width:98%}
+ .arena:has(.mine-race) .panel{padding-inline:7px}
+ .mine-race{gap:2px}
+ .mine-race .tile{touch-action:manipulation}
+}

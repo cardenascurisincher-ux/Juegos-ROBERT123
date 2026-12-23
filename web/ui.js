@@ -1,4 +1,6 @@
+import {duelGlyphs} from './illustrations.js';
 const glyphs={
+...duelGlyphs,
 search:'<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>',
 flag:'<path d="M5 21V3m0 1c5-5 9 4 15 0v10c-6 4-10-5-15 0"/>',
 mines:'<circle cx="12" cy="12" r="7"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2M9 11l2-2"/>',
@@ -41,8 +43,18 @@ export function die(n,i,spin=false){
 export const games={
  dice:['Duelo de dados','Dados','Marca los seis números antes que tu pareja. Si repites, pasa el turno.','dados suerte azar'],
  cross:['CruciLetras','CruciLetras','Resuelvan el crucigrama por turnos. Cada palabra acertada suma un punto.','crucigrama palabras cruciletras letras'],
- mines:['Buscaminas','Buscaminas','Descubre casillas seguras y evita las seis minas. Si pisas una, gana tu pareja.','buscaminas minas bombas'],
+ mines:['Buscaminas','Buscaminas','Encuentra 25 de las 49 minas para ganar. Cada mina te da otro turno.','buscaminas minas bombas'],
  cards:['Cartas en pareja','Cartas','Descubran cartas de conexión, humor y coqueteo. Pueden pasar cuando quieran.','cartas preguntas'],
+ chess:['Ajedrez','Ajedrez','Quien empieza juega con blancas. Gana dando jaque mate al rey rival.','chess tablero estrategia'],
+ tictac:['Tres en raya','Tres en raya','Forma una línea de tres con tu símbolo en horizontal, vertical o diagonal.','michi equis ceros gato tic tac toe'],
+ connect:['Conecta cuatro','Conecta 4','Suelta una ficha en la columna que elijas. Alinea cuatro para ganar.','conecta 4 cuatro en raya fichas'],
+ memory:['Memoria en pareja','Memoria','Voltea dos cartas. Cada par te da un punto y otro turno. Hay ocho pares.','pares parejas cartas iguales'],
+ wheel:['Ruleta de retos','Ruleta','Giren la ruleta por turnos. Cada reto cumplido suma un punto. Siempre pueden pasar.','azar girar desafios'],
+ questions:['Preguntas para parejas','Preguntas','Diez preguntas para conocerse mejor. Conversen en privado o pasen a la siguiente.','conversar conocer pareja amor'],
+ naval:['Batalla naval','Batalla naval','Descubre la flota rival. Gana quien hunda los cuatro barcos primero.','barcos hundir flota mar'],
+ hangman:['Ahorcado','Ahorcado','Una palabra para cada uno y seis errores posibles. Adivinen por turnos.','letras palabra adivinar'],
+ rps:['Piedra, papel o tijera','Piedra, papel o tijera','Elijan en secreto. Revelen sus jugadas juntos. Gana quien venza en tres manos.','piedra papel tijeras yan ken po cachipun'],
+ quiz:['Duelo de conocimientos','Conocimientos','¿Quién sabe más? Respondan cinco preguntas cada uno. Cada acierto vale un punto.','trivia quiz cultura general preguntas saber'],
 };
 export const gameName=g=>games[g][0];
 export const cardsArt=`<div class="deckArt" aria-hidden="true"><i>${icon('flame',74)}</i><i>${icon('heart',80)}</i><i>✦</i></div>`;

@@ -1,6 +1,10 @@
 import {freshCross,playCross} from './cruz.js';
 import {freshMines,playMines} from './minas.js';
 
+import {duelIds, freshDuel, playDuel} from './duelos.js';
+
+export const gameIds = ['dice','cards','cross','mines',...duelIds];
+
 export class RoomError extends Error {
   constructor(status, message) {
     super(message);
@@ -23,7 +27,7 @@ function drawDeck() {
 }
 
 export function freshRound(game, round = 1) {
-  if (!['dice','cards','cross','mines'].includes(game)) {
+  if (!gameIds.includes(game)) {
     throw new RoomError(400, 'Elige un juego válido.');
   }
   return {
@@ -33,7 +37,8 @@ export function freshRound(game, round = 1) {
     deck: game === 'cards' ? drawDeck() : [],
     ...(game === 'dice' ? {history: []} : {}),
     ...(game === 'cross' ? freshCross(drawIndex) : {}),
-    ...(game === 'mines' ? freshMines() : {})
+    ...(game === 'mines' ? freshMines() : {}),
+    ...freshDuel(game, drawIndex)
   };
 }
 
@@ -86,6 +91,7 @@ export function applyMove(state, me, action, first, input={}) {
       if (state.phase !== 'ready') throw new RoomError(409, 'La partida aún no se puede iniciar.');
       if (first === 'random') first=drawIndex(2);
       if (first !== 0 && first !== 1) throw new RoomError(400, 'Elige quién empieza.');
+      if (state.game === 'chess') state.duel.white = first;
       state.turn = first;
       state.phase = 'playing';
       break;
@@ -97,6 +103,7 @@ export function applyMove(state, me, action, first, input={}) {
         Object.assign(state, freshRound(state.game, state.round + 1));
       }
       break;
+    case 'play':
     case 'openCell':
     case 'flag':
     case 'guess':
@@ -105,12 +112,13 @@ export function applyMove(state, me, action, first, input={}) {
     case 'reveal':
     case 'complete':
     case 'pass':
-      if (({roll:'dice',reveal:'cards',pass:'cards',complete:'cards',openCell:'mines',flag:'mines',guess:'cross',skipWord:'cross'})[action] !== state.game) {
+      if (action === 'play' ? !duelIds.includes(state.game) : ({roll:'dice',reveal:'cards',pass:'cards',complete:'cards',openCell:'mines',flag:'mines',guess:'cross',skipWord:'cross'})[action] !== state.game) {
         throw new RoomError(400, 'Esa acción no corresponde al juego.');
       }
       if (state.phase !== 'playing') throw new RoomError(409, 'La partida no está en curso.');
       if (me !== state.turn) throw new RoomError(409, 'Es el turno de la otra persona.');
-      if (state.game === 'dice') rollDie(state, me);
+      if (action === 'play') playDuel(state, me, input);
+      else if (state.game === 'dice') rollDie(state, me);
       else if (state.game === 'mines') playMines(state, me, action, input, drawIndex);
       else if (state.game === 'cross') playCross(state, me, action, input);
       else playCard(state, action);
