@@ -69,7 +69,7 @@ function home(msg=''){
  if(msg)notice(msg);
 }
 function stakeText(g,id){
- if(g==='wheel'&&id==='brindis')return 'Con SÍ, toma un sorbo de agua o jugo de tu vaso lleno. Con NO, ¡te salvaste! Siempre puedes pasar.';
+ if(g==='wheel'&&id==='brindis')return 'Con SÍ, toma un sorbo de agua o jugo de tu vaso lleno. Con AMBOS, toman los dos. Siempre pueden pasar.';
  return stakes[id][1];
 }
 function chooseStake(){
@@ -79,7 +79,7 @@ function chooseStake(){
 function selectGame(){
  chooseStake();
  for(const b of stage.querySelectorAll('.mode-btn'))b.setAttribute('aria-pressed',String(b.dataset.act===game));
- $('purpose').textContent=game==='wheel'?'Elijan el reto que les tocará si sale SÍ.':!['cards','questions'].includes(game)?'Elijan el reto para quien pierda el duelo.':'Elijan un reto para compartir al terminar la partida.';
+ $('purpose').textContent=game==='wheel'?'Elijan el reto para SÍ y AMBOS.':!['cards','questions'].includes(game)?'Elijan el reto para quien pierda el duelo.':'Elijan un reto para compartir al terminar la partida.';
  const image={dice:'dados',cross:'cruz',mines:'minas'}[game];
  $('gameInfo').innerHTML=`<div class="heroArt">${image?'<img src="/'+image+'.svg" alt="">':game==='cards'?cardsArt:duelArt(game)}</div>
  <h2>${gameName(game)}</h2><p>${games[game][2]}</p>`;

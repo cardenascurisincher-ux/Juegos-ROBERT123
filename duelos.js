@@ -3,7 +3,12 @@ import {pairQuestions, wordPairs, quizBank} from './barajas.js';
 
 export const duelIds = ['chess','tictac','connect','memory','wheel','questions','naval','hangman','rps','quiz'];
 export const wheelSpinMs = 5000;
-export const wheelSectors = ['SÍ','NO','SÍ','NO','SÍ','NO','SÍ','NO'];
+const originalSectors = ['SÍ','NO','SÍ','NO','SÍ','NO','SÍ','NO'];
+export const wheelSectors = ['SÍ','NO','SÍ','NO','AMBOS','SÍ','NO','SÍ','NO','REPITE'];
+// Las salas de ocho casillas ya tienen guardados los índices de sus giros.
+export function wheelLayout(duel) {
+  return duel.sectorCount === wheelSectors.length ? wheelSectors : originalSectors;
+}
 export const alphabet = 'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ';
 
 function duelRequire(ok, message = 'Esa jugada no está disponible.', status = 409) {
@@ -58,7 +63,7 @@ export function freshDuel(game, draw) {
     case 'wheel':
       // Sorteos independientes. El cliente nunca elige el sector ni el tiempo.
       secret = Array.from({length:8}, () => draw(wheelSectors.length));
-      Object.assign(duel,{yesNo:true, count:0, total:secret.length, task:null, sector:null, revealAt:0});
+      Object.assign(duel,{yesNo:true, sectorCount:wheelSectors.length, count:0, total:secret.length, task:null, sector:null, revealAt:0});
       break;
     case 'questions':
       secret = shuffled(pairQuestions,draw).slice(0,10);
@@ -144,33 +149,42 @@ function flipMemory(state,me,i) {
   if (d.tiles.every(Boolean)) finishDuel(state);
 }
 
-function playPrompt(state,me,choice) {
+function playPrompt(state,me,choice,draw) {
   const d = state.duel, wheel = state.game === 'wheel';
-  if (wheel && !d.task) {
-    duelRequire(choice === 'spin','Primero gira la ruleta.');
-    const item = state.secret.shift();
+  if (d.yesNo) duelRequire(Date.now() >= d.revealAt,'La ruleta todavía está girando.');
+  const repeat = d.yesNo && d.task === 'REPITE';
+  if (wheel && (!d.task || repeat)) {
+    duelRequire(choice === 'spin',repeat ? 'Vuelve a girar sin perder tu turno.' : 'Primero gira la ruleta.');
     if (d.yesNo) {
-      d.sector = item;
-      d.task = wheelSectors[item];
+      const sectors = wheelLayout(d);
+      d.fromSector = d.sector;
+      // Un reintento es independiente y no consume el sorteo del siguiente turno.
+      d.sector = repeat ? draw(sectors.length) : state.secret.shift();
+      d.task = sectors[d.sector];
       d.revealAt = Date.now() + wheelSpinMs;
     } else {
       // Una sala anterior conserva sus tarjetas hasta la revancha.
+      const item = state.secret.shift();
       d.task = item.text;
       d.sector = item.sector;
     }
     return;
   }
   if (d.yesNo) {
-    duelRequire(Date.now() >= d.revealAt,'La ruleta todavía está girando.');
     duelRequire(d.task !== 'NO' || choice === 'skip','Te salvaste. Continúa sin hacer el reto.');
   }
   duelRequire(choice === 'done' || choice === 'skip');
-  if (choice === 'done') d.scores[me]++;
+  const both = d.yesNo && d.task === 'AMBOS';
+  if (choice === 'done') {
+    d.scores[me]++;
+    if (both) d.scores[1-me]++;
+  }
   d.count++;
   d.last = {player:me, skipped:choice === 'skip'};
   if (d.yesNo) {
     d.last.sector = d.sector;
     d.last.saved = d.task === 'NO';
+    if (both) d.last.both = true;
     if (d.last.saved) d.last.skipped = false;
     d.revealAt = 0;
   }
@@ -253,14 +267,14 @@ function answerQuiz(state,me,i) {
   else { showQuiz(d,state.secret); state.turn = 1-me; }
 }
 
-export function playDuel(state,me,input) {
+export function playDuel(state,me,input,draw) {
   switch (state.game) {
     case 'chess': return playChess(state,input);
     case 'tictac':
     case 'connect': return dropPiece(state,me,input.index);
     case 'memory': return flipMemory(state,me,input.index);
     case 'wheel':
-    case 'questions': return playPrompt(state,me,input.choice);
+    case 'questions': return playPrompt(state,me,input.choice,draw);
     case 'naval': return fireShot(state,me,input.index);
     case 'hangman': return tryLetter(state,me,input.letter);
     case 'rps': return hands(state,me,input.index);
